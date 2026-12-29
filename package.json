@@ -1,0 +1,47 @@
+{
+  "name": "@avioweave/decals",
+  "version": "0.1.0",
+  "description": "AvioWeave Decals: a catalog of reusable ground details (painted road and parking markings, airport tiedowns and hold lines, utility covers) as small vector shapes in meters with cited dimensions, PBR material presets and a three.js instancing runtime. Part of the AvioWeave family.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./catalog.json": "./catalog/catalog.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src/",
+    "catalog/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "node test/browser-demo.mjs"
+  },
+  "peerDependencies": {
+    "three": ">=0.166.0"
+  },
+  "devDependencies": {
+    "three": "^0.170.0"
+  },
+  "keywords": [
+    "avioweave",
+    "three",
+    "threejs",
+    "decals",
+    "road-markings",
+    "mutcd",
+    "airport",
+    "instancing",
+    "pbr",
+    "flight-simulator"
+  ],
+  "author": "Lewis Moten",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "ssh://git@git.lewismoten.com/lewismoten/avioweave-decals.git"
+  },
+  "private": true
+}

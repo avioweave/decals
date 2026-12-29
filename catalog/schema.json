@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "avioweave-decals/catalog.schema.json",
+  "title": "AvioWeave Decals catalog",
+  "type": "object",
+  "required": ["catalog", "version", "units", "axes", "colors", "materials", "line_styles", "items"],
+  "properties": {
+    "catalog": { "const": "avioweave-decals" },
+    "version": { "type": "string" },
+    "units": { "const": "meters" },
+    "axes": { "type": "string" },
+    "colors": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object", "required": ["srgb"],
+        "properties": { "srgb": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 255 }, "minItems": 3, "maxItems": 3 }, "note": { "type": "string" } }
+      }
+    },
+    "materials": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object", "required": ["kind", "roughness", "metalness"],
+        "properties": {
+          "kind": { "enum": ["paint", "plastic", "metal", "mineral"] },
+          "roughness": { "type": "number", "minimum": 0, "maximum": 1 },
+          "metalness": { "type": "number", "minimum": 0, "maximum": 1 },
+          "wear": { "type": "number", "minimum": 0, "maximum": 1 },
+          "pattern": { "enum": ["diamond", "slots"] }
+        }
+      }
+    },
+    "line_styles": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object", "required": ["color", "width_m", "lines", "source"],
+        "properties": {
+          "color": { "type": "string" },
+          "width_m": { "type": "number", "minimum": 0.05, "maximum": 0.7 },
+          "lines": { "enum": [1, 2] },
+          "spacing_m": { "type": "number" },
+          "pattern": { "type": ["array", "null"], "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+          "pattern_lines": { "type": "array" },
+          "source": { "$ref": "#/$defs/source" }
+        }
+      }
+    },
+    "items": { "type": "array", "items": { "$ref": "#/$defs/item" } }
+  },
+  "$defs": {
+    "source": {
+      "type": "object", "required": ["document", "where", "url"],
+      "properties": { "document": { "type": "string", "minLength": 1 }, "where": { "type": "string", "minLength": 1 }, "url": { "type": "string" }, "note": { "type": "string" } }
+    },
+    "item": {
+      "type": "object",
+      "required": ["id", "name", "category", "size_m", "approximate", "source", "default_color", "material", "layers"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "name": { "type": "string" },
+        "category": { "enum": ["marking", "parking", "airport", "utility"] },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "size_m": { "type": "array", "items": { "type": "number", "minimum": 0.05, "maximum": 20 }, "minItems": 2, "maxItems": 2 },
+        "approximate": { "type": "boolean", "description": "true when no standard fixes the size (our assumption); a non-approximate item must cite a url" },
+        "dims_note": { "type": "string" },
+        "source": { "$ref": "#/$defs/source" },
+        "default_color": { "type": "string" },
+        "material": { "type": "string" },
+        "symmetry": { "enum": [0, 1, 2, 4], "description": "rotational symmetry order of the aerial look; 0 = round" },
+        "parametric": { "type": "object" },
+        "variants": { "type": "array", "items": { "type": "object", "required": ["id"] } },
+        "layers": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["path", "color", "material", "area_m2"],
+            "properties": {
+              "path": { "type": "string", "pattern": "^(M-?[0-9.]+ -?[0-9.]+( L-?[0-9.]+ -?[0-9.]+)+ Z ?)+$" },
+              "color": { "type": "string" }, "material": { "type": "string" }, "area_m2": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

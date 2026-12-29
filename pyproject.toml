@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "avioweave-decals"
+version = "0.1.0"
+description = "Catalog of reusable ground details (markings, tiedowns, utility covers) and a shape matcher."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Lewis Moten" }]
+requires-python = ">=3.11"
+dependencies = ["numpy", "pillow", "scipy"]
+
+[project.optional-dependencies]
+build = ["shapely"]
+
+[tool.setuptools]
+packages = ["avioweave_decals"]
+
+[tool.setuptools.package-data]
+avioweave_decals = []

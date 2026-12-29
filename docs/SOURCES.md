@@ -1,0 +1,30 @@
+# Sources
+
+Every shape in `catalog/catalog.json` is drawn in code (`tools/build_catalog.py`) from published dimensions. Nothing
+is traced from a drawing, a photo or another project's artwork, and no font is used (word markings are our own
+simplified block letters). The per-item `source` field names the exact section; this page groups them.
+
+## Shape specifications
+
+| Source | Who publishes it | License / status | Used for | How verified |
+|---|---|---|---|---|
+| [MUTCD 2009 Edition, Part 3](https://mutcd.fhwa.dot.gov/htm/2009/part3/part3b.htm) (Sections 3A.06, 3B.16, 3B.18, 3B.19, 3B.20; Figures 3B-19, 3B-21, 3B-22, 3B-24) | US DOT Federal Highway Administration | US government work, public domain (17 U.S.C. 105) | line widths and dash patterns, stop lines, yield triangles, crosswalks, parking stall color, word marking height, arrows, ISA marking | Section text read on the FHWA site (2026-12-29); numbers quoted in each item's `source.where` |
+| [Standard Highway Signs and Markings, Pavement Markings chapter](https://mutcd.fhwa.dot.gov/SHSe/pavement.pdf) (pages 10-1 to 10-22) | FHWA | public domain | arrow detail drawings (lengths, radii), elongated alphabet proportions, bicycle symbol size, ISA symbol size and stroke | PDF downloaded from FHWA; labeled dimensions used directly; head widths and branch heights read from the 1 ft drawing grid (about +-3 in), marked in `dims_note` |
+| [MUTCD 11th Edition (2023)](https://mutcd.fhwa.dot.gov/kno_11th_Edition.htm) | FHWA | public domain | the U-turn lane-use arrow exists as a standard symbol | existence only; our U-turn dimensions reuse the 2009 turn-arrow parts and are flagged approximate |
+| [MUTCD 2009 Part 9, Section 9C.04](https://mutcd.fhwa.dot.gov/htm/2009/part9/part9c.htm) | FHWA | public domain | bicycle lane symbol | cited with SHS page 10-16 |
+| [FAA AC 150/5340-1M Change 1, Standards for Airport Markings (2020)](https://www.faa.gov/airports/resources/advisory_circulars/index.cfm/go/document.current/documentNumber/150_5340-1) | FAA | US government work, public domain | runway holding position marking (Pattern A, 12 in or reduced 6 in), taxiway centerline and edge line styles | paragraphs 3.3.4.1 and 4.2.5.1 and Figure A-13 read in the FAA PDF |
+| [FAA AC 150/5300-13B Change 1, Airport Design (2024)](https://www.faa.gov/airports/resources/advisory_circulars/index.cfm/go/document.current/documentNumber/150_5300-13) | FAA | public domain | tiedown tee: 6 in yellow stripes, wing anchors at least half a wingspan apart (Appendix E, E.2.3.2) | text read in the FAA PDF; bar and stem lengths are our assumption, flagged approximate |
+| [FAA AC 20-35C, Tiedown Sense (1983)](https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_20-35C.pdf) | FAA | public domain | tiedown anchor casting (10 in), white or yellow paint | text read in the FAA PDF; the 3 ft painted ring is assumed |
+| 23 CFR 655 Subpart F (FHWA color specifications) | FHWA | public domain | names the governing color limits; our sRGB values are display approximations | not colorimetric, said so in `colors.*.note` |
+
+## Approximate items (no single national standard)
+
+Utility covers have no national drawing: manhole (24 in lid in a 32 in frame), water meter box (15 x 22 in lid),
+valve box (8 in), storm grate (24 x 36 in) and the blue hydrant marker (4 in raised marker) use common sizes and are
+flagged `approximate: true`. The tiedown tee's bar and stem lengths and the ISA blue square (5 ft) are also
+assumptions. Replace any of them with a local utility's or airport's drawing when one is available.
+
+## Textures and code
+
+All textures (paint wear, cast-iron tread and grate normal maps, rust, the demo asphalt) are generated in code by
+`src/textures.js`; there are no downloaded textures. The demo page vendors three.js r170 (MIT, `docs/vendor/three-LICENSE`).

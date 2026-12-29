@@ -1,0 +1,1191 @@
+{
+ "catalog": "avioweave-decals",
+ "version": "0.1.0",
+ "units": "meters",
+ "axes": "x right, y forward (reading/travel direction), origin at the bounding-box center; paths are SVG M/L/Z with even-odd fill, y up",
+ "colors": {
+  "mutcd_white": {
+   "srgb": [
+    236,
+    236,
+    230
+   ],
+   "note": "Approximate sRGB for display only; the governing chromaticity limits are in 23 CFR 655 Subpart F (FHWA color specifications for retroreflective sign and pavement marking materials)."
+  },
+  "mutcd_yellow": {
+   "srgb": [
+    232,
+    178,
+    32
+   ],
+   "note": "Approximate sRGB for display only; the governing chromaticity limits are in 23 CFR 655 Subpart F (FHWA color specifications for retroreflective sign and pavement marking materials)."
+  },
+  "mutcd_blue": {
+   "srgb": [
+    20,
+    82,
+    160
+   ],
+   "note": "Approximate sRGB for display only; the governing chromaticity limits are in 23 CFR 655 Subpart F (FHWA color specifications for retroreflective sign and pavement marking materials)."
+  },
+  "faa_yellow": {
+   "srgb": [
+    232,
+    178,
+    32
+   ],
+   "note": "Airport yellow (AC 150/5340-1M ch. 1 refers to Federal Standard 595 color 33538); sRGB here is approximate."
+  },
+  "black": {
+   "srgb": [
+    22,
+    22,
+    22
+   ],
+   "note": "Contrast outline / black paint."
+  },
+  "iron": {
+   "srgb": [
+    64,
+    62,
+    60
+   ],
+   "note": "Cast iron, weathered; approximate."
+  },
+  "concrete": {
+   "srgb": [
+    168,
+    166,
+    158
+   ],
+   "note": "Precast concrete; approximate."
+  }
+ },
+ "materials": {
+  "paint": {
+   "kind": "paint",
+   "roughness": 0.62,
+   "metalness": 0.0,
+   "wear": 0.0,
+   "note": "Waterborne traffic paint with glass beads."
+  },
+  "thermoplastic": {
+   "kind": "paint",
+   "roughness": 0.5,
+   "metalness": 0.0,
+   "wear": 0.0,
+   "thickness_mm": 3,
+   "note": "Hot-applied thermoplastic: slightly glossier and raised."
+  },
+  "worn_paint": {
+   "kind": "paint",
+   "roughness": 0.75,
+   "metalness": 0.0,
+   "wear": 0.45,
+   "note": "Same paint, faded and broken up by tire wear (procedural mask)."
+  },
+  "raised_marker": {
+   "kind": "plastic",
+   "roughness": 0.35,
+   "metalness": 0.0,
+   "wear": 0.0,
+   "note": "Retroreflective raised pavement marker (plastic shell)."
+  },
+  "cast_iron": {
+   "kind": "metal",
+   "roughness": 0.55,
+   "metalness": 0.7,
+   "pattern": "diamond",
+   "note": "Cast iron lid with a raised diamond tread (procedural normal map)."
+  },
+  "cast_iron_grate": {
+   "kind": "metal",
+   "roughness": 0.6,
+   "metalness": 0.7,
+   "pattern": "slots",
+   "note": "Cast iron grate with slots (procedural normal and darkening)."
+  },
+  "concrete": {
+   "kind": "mineral",
+   "roughness": 0.9,
+   "metalness": 0.0,
+   "note": "Precast concrete rim."
+  }
+ },
+ "line_styles": {
+  "lane-solid-white": {
+   "color": "mutcd_white",
+   "width_m": 0.1016,
+   "lines": 1,
+   "pattern": null,
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition",
+    "where": "Section 3A.06: normal line 4 to 6 in; broken lines 10 ft segments and 30 ft gaps; dotted line extensions 2 ft segments and 2-6 ft gaps; dotted lane lines 3 ft / 9 ft",
+    "url": "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3a.htm"
+   }
+  },
+  "lane-dashed-white": {
+   "color": "mutcd_white",
+   "width_m": 0.1016,
+   "lines": 1,
+   "pattern": [
+    3.048,
+    9.144
+   ],
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition",
+    "where": "Section 3A.06: normal line 4 to 6 in; broken lines 10 ft segments and 30 ft gaps; dotted line extensions 2 ft segments and 2-6 ft gaps; dotted lane lines 3 ft / 9 ft",
+    "url": "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3a.htm"
+   }
+  },
+  "lane-dotted-white": {
+   "color": "mutcd_white",
+   "width_m": 0.1016,
+   "lines": 1,
+   "pattern": [
+    0.9144000000000001,
+    2.7432000000000003
+   ],
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition",
+    "where": "Section 3A.06: normal line 4 to 6 in; broken lines 10 ft segments and 30 ft gaps; dotted line extensions 2 ft segments and 2-6 ft gaps; dotted lane lines 3 ft / 9 ft",
+    "url": "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3a.htm"
+   }
+  },
+  "extension-dotted-white": {
+   "color": "mutcd_white",
+   "width_m": 0.1016,
+   "lines": 1,
+   "pattern": [
+    0.6096,
+    1.2192
+   ],
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition",
+    "where": "Section 3A.06: normal line 4 to 6 in; broken lines 10 ft segments and 30 ft gaps; dotted line extensions 2 ft segments and 2-6 ft gaps; dotted lane lines 3 ft / 9 ft",
+    "url": "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3a.htm"
+   }
+  },
+  "edge-solid-white": {
+   "color": "mutcd_white",
+   "width_m": 0.1016,
+   "lines": 1,
+   "pattern": null,
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition",
+    "where": "Section 3A.06: normal line 4 to 6 in; broken lines 10 ft segments and 30 ft gaps; dotted line extensions 2 ft segments and 2-6 ft gaps; dotted lane lines 3 ft / 9 ft",
+    "url": "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3a.htm"
+   }
+  },
+  "edge-solid-yellow": {
+   "color": "mutcd_yellow",
+   "width_m": 0.1016,
+   "lines": 1,
+   "pattern": null,
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition",
+    "where": "Section 3A.06: normal line 4 to 6 in; broken lines 10 ft segments and 30 ft gaps; dotted line extensions 2 ft segments and 2-6 ft gaps; dotted lane lines 3 ft / 9 ft",
+    "url": "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3a.htm"
+   }
+  },
+  "center-dashed-yellow": {
+   "color": "mutcd_yellow",
+   "width_m": 0.1016,
+   "lines": 1,
+   "pattern": [
+    3.048,
+    9.144
+   ],
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition",
+    "where": "Section 3A.06: normal line 4 to 6 in; broken lines 10 ft segments and 30 ft gaps; dotted line extensions 2 ft segments and 2-6 ft gaps; dotted lane lines 3 ft / 9 ft",
+    "url": "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3a.htm"
+   }
+  },
+  "center-solid-yellow": {
+   "color": "mutcd_yellow",
+   "width_m": 0.1016,
+   "lines": 1,
+   "pattern": null,
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition",
+    "where": "Section 3A.06: normal line 4 to 6 in; broken lines 10 ft segments and 30 ft gaps; dotted line extensions 2 ft segments and 2-6 ft gaps; dotted lane lines 3 ft / 9 ft",
+    "url": "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3a.htm"
+   },
+   "note": "Single solid yellow: what a double line looks like when it cannot be resolved."
+  },
+  "center-double-yellow": {
+   "color": "mutcd_yellow",
+   "width_m": 0.1016,
+   "lines": 2,
+   "spacing_m": 0.2032,
+   "pattern": null,
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition",
+    "where": "Section 3A.06: normal line 4 to 6 in; broken lines 10 ft segments and 30 ft gaps; dotted line extensions 2 ft segments and 2-6 ft gaps; dotted lane lines 3 ft / 9 ft",
+    "url": "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3a.htm"
+   },
+   "note": "Space between the two lines is 'discernible' in MUTCD; 4 in gap assumed."
+  },
+  "center-solid-dashed-yellow": {
+   "color": "mutcd_yellow",
+   "width_m": 0.1016,
+   "lines": 2,
+   "spacing_m": 0.2032,
+   "pattern": null,
+   "pattern_lines": [
+    null,
+    [
+     3.048,
+     9.144
+    ]
+   ],
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition",
+    "where": "Section 3A.06: normal line 4 to 6 in; broken lines 10 ft segments and 30 ft gaps; dotted line extensions 2 ft segments and 2-6 ft gaps; dotted lane lines 3 ft / 9 ft",
+    "url": "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3a.htm"
+   }
+  },
+  "wide-solid-white": {
+   "color": "mutcd_white",
+   "width_m": 0.2032,
+   "lines": 1,
+   "pattern": null,
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition",
+    "where": "Section 3A.06: normal line 4 to 6 in; broken lines 10 ft segments and 30 ft gaps; dotted line extensions 2 ft segments and 2-6 ft gaps; dotted lane lines 3 ft / 9 ft",
+    "url": "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3a.htm"
+   }
+  },
+  "taxiway-centerline": {
+   "color": "faa_yellow",
+   "width_m": 0.15239999999999998,
+   "lines": 1,
+   "pattern": null,
+   "source": {
+    "document": "FAA AC 150/5340-1M Change 1 (2020)",
+    "where": "Paragraph 4.2.5.1: taxiway centerline 6 in (or 12 in), yellow; Figure A-13: taxiway edge marking two 6 in lines with a 6 in space",
+    "url": "https://www.faa.gov/airports/resources/advisory_circulars/index.cfm/go/document.current/documentNumber/150_5340-1"
+   }
+  },
+  "taxiway-edge": {
+   "color": "faa_yellow",
+   "width_m": 0.15239999999999998,
+   "lines": 2,
+   "spacing_m": 0.30479999999999996,
+   "pattern": null,
+   "source": {
+    "document": "FAA AC 150/5340-1M Change 1 (2020)",
+    "where": "Paragraph 4.2.5.1: taxiway centerline 6 in (or 12 in), yellow; Figure A-13: taxiway edge marking two 6 in lines with a 6 in space",
+    "url": "https://www.faa.gov/airports/resources/advisory_circulars/index.cfm/go/document.current/documentNumber/150_5340-1"
+   }
+  }
+ },
+ "items": [
+  {
+   "id": "arrow-through",
+   "name": "Lane-use arrow, through",
+   "category": "marking",
+   "tags": [
+    "arrow",
+    "lane-use"
+   ],
+   "size_m": [
+    0.914,
+    2.896
+   ],
+   "approximate": false,
+   "dims_note": "9.5 ft long, 12 in shaft; 3 ft head width read from the drawing grid (+-3 in).",
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition + SHS 2004/2012 Supplement, Pavement Markings chapter",
+    "where": "MUTCD 2009 Section 3B.20 and Figure 3B-24; detail drawings in Standard Highway Signs (SHS) ch. 10, page 10-10 (9.5 ft through arrow)",
+    "url": "https://mutcd.fhwa.dot.gov/SHSe/pavement.pdf"
+   },
+   "default_color": "mutcd_white",
+   "material": "paint",
+   "layers": [
+    {
+     "path": "M-0.152 -1.448 L0.152 -1.448 L0.152 0.107 L0.457 -0.076 L0 1.448 L-0.457 -0.076 L-0.152 0.107 Z",
+     "color": "mutcd_white",
+     "material": "paint",
+     "area_m2": 1.0577
+    }
+   ],
+   "variants": [
+    {
+     "id": "low-speed",
+     "scale": 0.67,
+     "note": "Fig. 3B-24 note 1: may be reduced about one-third for low-speed urban conditions."
+    }
+   ],
+   "symmetry": 1
+  },
+  {
+   "id": "arrow-left",
+   "name": "Lane-use arrow, left turn",
+   "category": "marking",
+   "tags": [
+    "arrow",
+    "lane-use"
+   ],
+   "size_m": [
+    1.838,
+    2.438
+   ],
+   "approximate": false,
+   "dims_note": "8 ft tall, 12 in shaft, turn radii as labeled; head length read from the grid.",
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition + SHS",
+    "where": "MUTCD 2009 Section 3B.20 and Figure 3B-24; detail drawings in Standard Highway Signs (SHS) ch. 10, page 10-10 (8 ft turn arrow, R 39.375/27.563 in)",
+    "url": "https://mutcd.fhwa.dot.gov/SHSe/pavement.pdf"
+   },
+   "default_color": "mutcd_white",
+   "material": "paint",
+   "layers": [
+    {
+     "path": "M0.919 -1.219 L0.919 -0.088 L0.917 -0.023 L0.911 0.042 L0.9 0.107 L0.885 0.171 L0.866 0.233 L0.843 0.295 L0.816 0.354 L0.785 0.412 L0.751 0.468 L0.712 0.521 L0.671 0.571 L0.626 0.619 L0.578 0.664 L0.528 0.705 L0.475 0.743 L0.419 0.778 L0.361 0.809 L0.302 0.836 L0.241 0.859 L0.178 0.878 L0.114 0.893 L0.05 0.903 L-0.016 0.91 L-0.081 0.912 L-0.218 0.912 L-0.035 1.219 L-0.919 0.762 L-0.035 0.305 L-0.218 0.612 L-0.081 0.612 L0.01 0.606 L0.1 0.588 L0.144 0.575 L0.229 0.54 L0.308 0.494 L0.381 0.438 L0.445 0.373 L0.501 0.301 L0.547 0.222 L0.582 0.137 L0.595 0.093 L0.613 0.003 L0.619 -0.088 L0.614 -0.088 L0.614 -1.219 Z",
+     "color": "mutcd_white",
+     "material": "paint",
+     "area_m2": 1.0801
+    }
+   ],
+   "variants": [
+    {
+     "id": "low-speed",
+     "scale": 0.67,
+     "note": "Fig. 3B-24 note 1."
+    }
+   ],
+   "symmetry": 1
+  },
+  {
+   "id": "arrow-right",
+   "name": "Lane-use arrow, right turn",
+   "category": "marking",
+   "tags": [
+    "arrow",
+    "lane-use"
+   ],
+   "size_m": [
+    1.838,
+    2.438
+   ],
+   "approximate": false,
+   "dims_note": "Mirror of arrow-left.",
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition + SHS",
+    "where": "MUTCD 2009 Section 3B.20 and Figure 3B-24; detail drawings in Standard Highway Signs (SHS) ch. 10 (mirror image of the left arrow)",
+    "url": "https://mutcd.fhwa.dot.gov/SHSe/pavement.pdf"
+   },
+   "default_color": "mutcd_white",
+   "material": "paint",
+   "layers": [
+    {
+     "path": "M-0.919 -1.219 L-0.614 -1.219 L-0.614 -0.088 L-0.619 -0.088 L-0.613 0.003 L-0.595 0.093 L-0.582 0.137 L-0.547 0.222 L-0.501 0.301 L-0.445 0.373 L-0.381 0.438 L-0.308 0.494 L-0.229 0.54 L-0.144 0.575 L-0.1 0.588 L-0.01 0.606 L0.081 0.612 L0.218 0.612 L0.035 0.305 L0.919 0.762 L0.035 1.219 L0.218 0.912 L0.081 0.912 L0.016 0.91 L-0.05 0.903 L-0.114 0.893 L-0.178 0.878 L-0.241 0.859 L-0.302 0.836 L-0.361 0.809 L-0.419 0.778 L-0.475 0.743 L-0.528 0.705 L-0.578 0.664 L-0.626 0.619 L-0.671 0.571 L-0.712 0.521 L-0.751 0.468 L-0.785 0.412 L-0.816 0.354 L-0.843 0.295 L-0.866 0.233 L-0.885 0.171 L-0.9 0.107 L-0.911 0.042 L-0.917 -0.023 L-0.919 -0.088 Z",
+     "color": "mutcd_white",
+     "material": "paint",
+     "area_m2": 1.0801
+    }
+   ],
+   "variants": [
+    {
+     "id": "low-speed",
+     "scale": 0.67,
+     "note": "Fig. 3B-24 note 1."
+    }
+   ],
+   "symmetry": 1
+  },
+  {
+   "id": "arrow-through-left",
+   "name": "Lane-use arrow, through and left",
+   "category": "marking",
+   "tags": [
+    "arrow",
+    "lane-use",
+    "combo"
+   ],
+   "size_m": [
+    2.143,
+    3.886
+   ],
+   "approximate": false,
+   "dims_note": "12.75 ft long; branch height read from the grid.",
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition + SHS",
+    "where": "MUTCD 2009 Section 3B.20 and Figure 3B-24; detail drawings in Standard Highway Signs (SHS) ch. 10, page 10-8 (12.75 ft combination arrow)",
+    "url": "https://mutcd.fhwa.dot.gov/SHSe/pavement.pdf"
+   },
+   "default_color": "mutcd_white",
+   "material": "paint",
+   "layers": [
+    {
+     "path": "M-0.103 0.155 L-0.168 0.162 L-0.233 0.164 L-0.371 0.164 L-0.188 0.471 L-1.072 0.014 L-0.188 -0.443 L-0.371 -0.136 L-0.233 -0.136 L-0.142 -0.142 L-0.052 -0.16 L-0.008 -0.173 L0.076 -0.208 L0.156 -0.254 L0.228 -0.31 L0.262 -0.341 L0.322 -0.41 L0.373 -0.486 L0.395 -0.527 L0.43 -0.611 L0.443 -0.655 L0.461 -0.745 L0.462 -1.943 L0.767 -1.943 L0.767 0.602 L1.072 0.419 L0.614 1.943 L0.157 0.419 L0.462 0.602 L0.462 -0.118 L0.375 -0.043 L0.322 -0.005 L0.267 0.03 L0.209 0.061 L0.149 0.088 L0.088 0.111 L0.025 0.13 L-0.038 0.145 Z",
+     "color": "mutcd_white",
+     "material": "paint",
+     "area_m2": 1.9467
+    }
+   ],
+   "variants": [
+    {
+     "id": "low-speed",
+     "scale": 0.67,
+     "note": "Fig. 3B-24 note 1."
+    }
+   ],
+   "symmetry": 1
+  },
+  {
+   "id": "arrow-through-right",
+   "name": "Lane-use arrow, through and right",
+   "category": "marking",
+   "tags": [
+    "arrow",
+    "lane-use",
+    "combo"
+   ],
+   "size_m": [
+    2.143,
+    3.886
+   ],
+   "approximate": false,
+   "dims_note": "Mirror of arrow-through-left.",
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition + SHS",
+    "where": "MUTCD 2009 Section 3B.20 and Figure 3B-24; detail drawings in Standard Highway Signs (SHS) ch. 10 (mirror image)",
+    "url": "https://mutcd.fhwa.dot.gov/SHSe/pavement.pdf"
+   },
+   "default_color": "mutcd_white",
+   "material": "paint",
+   "layers": [
+    {
+     "path": "M0.103 0.155 L0.038 0.145 L-0.025 0.13 L-0.088 0.111 L-0.149 0.088 L-0.209 0.061 L-0.267 0.03 L-0.322 -0.005 L-0.375 -0.043 L-0.462 -0.118 L-0.462 0.602 L-0.157 0.419 L-0.614 1.943 L-1.072 0.419 L-0.767 0.602 L-0.767 -1.943 L-0.462 -1.943 L-0.461 -0.745 L-0.443 -0.655 L-0.43 -0.611 L-0.395 -0.527 L-0.373 -0.486 L-0.322 -0.41 L-0.262 -0.341 L-0.228 -0.31 L-0.156 -0.254 L-0.076 -0.208 L0.008 -0.173 L0.052 -0.16 L0.142 -0.142 L0.233 -0.136 L0.371 -0.136 L0.188 -0.443 L1.072 0.014 L0.188 0.471 L0.371 0.164 L0.233 0.164 L0.168 0.162 Z",
+     "color": "mutcd_white",
+     "material": "paint",
+     "area_m2": 1.9467
+    }
+   ],
+   "variants": [
+    {
+     "id": "low-speed",
+     "scale": 0.67,
+     "note": "Fig. 3B-24 note 1."
+    }
+   ],
+   "symmetry": 1
+  },
+  {
+   "id": "arrow-uturn-left",
+   "name": "Lane-use arrow, U-turn",
+   "category": "marking",
+   "tags": [
+    "arrow",
+    "lane-use"
+   ],
+   "size_m": [
+    2.307,
+    2.219
+   ],
+   "approximate": true,
+   "dims_note": "Approximate: built from the standard turn-arrow parts, 7.3 ft tall.",
+   "source": {
+    "document": "FHWA MUTCD 11th Edition (2023), Part 3 lane-use arrows",
+    "where": "U-turn arrow; our dimensions reuse the 2009 turn-arrow radii and head",
+    "url": "https://mutcd.fhwa.dot.gov/kno_11th_Edition.htm"
+   },
+   "default_color": "mutcd_white",
+   "material": "paint",
+   "layers": [
+    {
+     "path": "M0.854 0.11 L0.849 0.11 L0.849 -1.11 L1.154 -1.11 L1.154 0.11 L1.145 0.24 L1.12 0.368 L1.078 0.492 L1.02 0.61 L0.947 0.718 L0.861 0.817 L0.762 0.903 L0.654 0.976 L0.536 1.034 L0.412 1.076 L0.284 1.101 L0.154 1.11 L0.023 1.101 L-0.105 1.076 L-0.229 1.034 L-0.346 0.976 L-0.455 0.903 L-0.554 0.817 L-0.64 0.718 L-0.713 0.61 L-0.77 0.492 L-0.812 0.368 L-0.838 0.24 L-0.847 0.11 L-0.847 -0.028 L-1.154 0.155 L-0.697 -0.729 L-0.239 0.155 L-0.547 -0.028 L-0.547 0.11 L-0.541 0.201 L-0.523 0.291 L-0.493 0.377 L-0.453 0.46 L-0.402 0.536 L-0.341 0.605 L-0.273 0.665 L-0.196 0.716 L-0.114 0.756 L-0.028 0.786 L0.062 0.804 L0.154 0.81 L0.245 0.804 L0.335 0.786 L0.422 0.756 L0.504 0.716 L0.58 0.665 L0.649 0.605 L0.709 0.536 L0.76 0.46 L0.8 0.377 L0.83 0.291 L0.848 0.201 Z",
+     "color": "mutcd_white",
+     "material": "paint",
+     "area_m2": 1.5054
+    }
+   ],
+   "variants": [],
+   "symmetry": 1
+  },
+  {
+   "id": "stop-bar",
+   "name": "Stop line",
+   "category": "marking",
+   "tags": [
+    "transverse",
+    "intersection"
+   ],
+   "size_m": [
+    3.658,
+    0.61
+   ],
+   "approximate": false,
+   "dims_note": "24 in deep x one 12 ft lane; stretch along x to the real approach width.",
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition",
+    "where": "Section 3B.16 paragraph 08: stop lines should be 12 to 24 in wide",
+    "url": "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3b.htm"
+   },
+   "default_color": "mutcd_white",
+   "material": "thermoplastic",
+   "layers": [
+    {
+     "path": "M1.829 -0.305 L1.829 0.305 L-1.829 0.305 L-1.829 -0.305 Z",
+     "color": "mutcd_white",
+     "material": "thermoplastic",
+     "area_m2": 2.2314
+    }
+   ],
+   "variants": [
+    {
+     "id": "12in",
+     "scale_y": 0.5,
+     "note": "12 in minimum width"
+    }
+   ],
+   "symmetry": 2,
+   "parametric": {
+    "stretch_x": "approach width"
+   }
+  },
+  {
+   "id": "yield-triangle",
+   "name": "Yield line triangle (shark tooth)",
+   "category": "marking",
+   "tags": [
+    "transverse",
+    "intersection"
+   ],
+   "size_m": [
+    0.61,
+    0.914
+   ],
+   "approximate": false,
+   "dims_note": "24 in base, 36 in tall, pointing toward approaching traffic (-y).",
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition",
+    "where": "Section 3B.16 paragraph 09: base 12 to 24 in, height 1.5 x base",
+    "url": "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3b.htm"
+   },
+   "default_color": "mutcd_white",
+   "material": "thermoplastic",
+   "layers": [
+    {
+     "path": "M-0.305 0.457 L0 -0.457 L0.305 0.457 Z",
+     "color": "mutcd_white",
+     "material": "thermoplastic",
+     "area_m2": 0.2788
+    }
+   ],
+   "variants": [],
+   "symmetry": 1
+  },
+  {
+   "id": "crosswalk-standard",
+   "name": "Crosswalk, two transverse lines",
+   "category": "marking",
+   "tags": [
+    "crosswalk",
+    "transverse"
+   ],
+   "size_m": [
+    3.658,
+    3.048
+   ],
+   "approximate": false,
+   "dims_note": "Two 12 in lines enclosing a 10 ft crossing, one 12 ft lane long; stretch along x.",
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition",
+    "where": "Section 3B.18 paragraphs 06-07: lines 6 to 24 in wide, crosswalk not less than 6 ft wide; Figure 3B-19",
+    "url": "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3b.htm"
+   },
+   "default_color": "mutcd_white",
+   "material": "thermoplastic",
+   "layers": [
+    {
+     "path": "M-1.829 -1.524 L1.829 -1.524 L1.829 -1.219 L-1.829 -1.219 Z M-1.829 1.219 L1.829 1.219 L1.829 1.524 L-1.829 1.524 Z",
+     "color": "mutcd_white",
+     "material": "thermoplastic",
+     "area_m2": 2.2314
+    }
+   ],
+   "variants": [],
+   "symmetry": 2,
+   "parametric": {
+    "stretch_x": "road width"
+   }
+  },
+  {
+   "id": "crosswalk-continental",
+   "name": "Crosswalk, continental (longitudinal bars)",
+   "category": "marking",
+   "tags": [
+    "crosswalk"
+   ],
+   "size_m": [
+    3.048,
+    3.048
+   ],
+   "approximate": false,
+   "dims_note": "24 in bars and gaps, 10 ft long, three bars per 12 ft lane; repeat along x.",
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition",
+    "where": "Section 3B.18 paragraph 15: bars 12 to 24 in wide, gaps 12 to 60 in and not more than 2.5 x bar width; Figure 3B-19",
+    "url": "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3b.htm"
+   },
+   "default_color": "mutcd_white",
+   "material": "thermoplastic",
+   "layers": [
+    {
+     "path": "M-1.524 -1.524 L-0.914 -1.524 L-0.914 1.524 L-1.524 1.524 Z M-0.305 1.524 L-0.305 -1.524 L0.305 -1.524 L0.305 1.524 Z M0.914 1.524 L0.914 -1.524 L1.524 -1.524 L1.524 1.524 Z",
+     "color": "mutcd_white",
+     "material": "thermoplastic",
+     "area_m2": 5.5778
+    }
+   ],
+   "variants": [],
+   "symmetry": 2,
+   "parametric": {
+    "repeat_x": 1.2192
+   }
+  },
+  {
+   "id": "word-stop",
+   "name": "Word marking STOP",
+   "category": "marking",
+   "tags": [
+    "word"
+   ],
+   "size_m": [
+    3.389,
+    2.438
+   ],
+   "approximate": false,
+   "dims_note": "8 ft letters. Simplified block letters drawn in code, not a font: matches by outline only, we never read the text.",
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition + SHS",
+    "where": "Section 3B.20 paragraph 05 (letters 6 ft or more) and paragraph 14; elongated alphabet SHS pages 10-1..10-7",
+    "url": "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3b.htm"
+   },
+   "default_color": "mutcd_white",
+   "material": "thermoplastic",
+   "layers": [
+    {
+     "path": "M-0.985 0.127 L-1.441 0.127 L-1.441 0.965 L-0.985 0.965 L-0.985 1.219 L-1.695 1.219 L-1.695 -0.127 L-1.239 -0.127 L-1.239 -0.965 L-1.695 -0.965 L-1.695 -1.219 L-0.985 -1.219 Z M-0.802 0.965 L-0.574 0.965 L-0.574 -1.219 L-0.32 -1.219 L-0.32 0.965 L-0.091 0.965 L-0.091 1.219 L-0.802 1.219 Z M1.695 1.219 L1.112 1.219 L1.112 1.092 L0.985 1.092 L0.985 -1.219 L1.239 -1.219 L1.239 -0.005 L1.695 -0.005 Z M1.441 0.965 L1.441 0.249 L1.239 0.249 L1.239 0.965 Z M0.802 1.219 L0.091 1.219 L0.091 -1.219 L0.802 -1.219 Z M0.345 -0.965 L0.345 0.965 L0.548 0.965 L0.548 -0.965 Z",
+     "color": "mutcd_white",
+     "material": "thermoplastic",
+     "area_m2": 4.0603
+    }
+   ],
+   "variants": [],
+   "symmetry": 1
+  },
+  {
+   "id": "word-only",
+   "name": "Word marking ONLY",
+   "category": "marking",
+   "tags": [
+    "word"
+   ],
+   "size_m": [
+    3.388,
+    2.485
+   ],
+   "approximate": false,
+   "dims_note": "8 ft letters, simplified block letters drawn in code.",
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition + SHS",
+    "where": "Section 3B.20 paragraph 05; SHS pages 10-1..10-7",
+    "url": "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3b.htm"
+   },
+   "default_color": "mutcd_white",
+   "material": "thermoplastic",
+   "layers": [
+    {
+     "path": "M-0.984 1.219 L-1.694 1.219 L-1.694 -1.219 L-0.984 -1.219 Z M-1.44 -0.965 L-1.44 0.965 L-1.238 0.965 L-1.238 -0.965 Z M-0.345 0.15 L-0.549 1.243 L-0.674 1.219 L-0.801 1.219 L-0.801 -1.219 L-0.547 -1.219 L-0.547 -0.15 L-0.342 -1.243 L-0.218 -1.219 L-0.091 -1.219 L-0.091 1.219 L-0.345 1.219 Z M0.092 -1.219 L0.803 -1.219 L0.803 -0.965 L0.346 -0.965 L0.346 1.219 L0.092 1.219 Z M1.112 1.219 L0.987 1.198 L1.213 -0.133 L1.213 -1.219 L1.467 -1.219 L1.467 -0.133 L1.694 1.198 L1.569 1.219 L1.44 1.219 L1.34 0.636 L1.241 1.219 Z",
+     "color": "mutcd_white",
+     "material": "thermoplastic",
+     "area_m2": 4.4663
+    }
+   ],
+   "variants": [],
+   "symmetry": 1
+  },
+  {
+   "id": "word-block",
+   "name": "Word marking, generic block",
+   "category": "marking",
+   "tags": [
+    "word",
+    "generic"
+   ],
+   "size_m": [
+    3.389,
+    2.438
+   ],
+   "approximate": true,
+   "dims_note": "Stand-in for any word marking we do not transcribe (SLOW, XING, SCHOOL...): four vertical letter bars. Lewis's rule: detect word areas, never read the text.",
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition",
+    "where": "Section 3B.20: word markings, 6 ft or more letters",
+    "url": "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3b.htm"
+   },
+   "default_color": "mutcd_white",
+   "material": "worn_paint",
+   "layers": [
+    {
+     "path": "M-1.695 1.219 L-1.695 -1.219 L-0.985 -1.219 L-0.985 1.219 Z M-1.239 0.127 L-1.441 0.127 L-1.441 0.965 L-1.239 0.965 Z M-1.239 -0.127 L-1.239 -0.965 L-1.441 -0.965 L-1.441 -0.127 Z M-0.802 1.219 L-0.802 -1.219 L-0.091 -1.219 L-0.091 1.219 Z M-0.345 0.127 L-0.548 0.127 L-0.548 0.965 L-0.345 0.965 Z M-0.345 -0.127 L-0.345 -0.965 L-0.548 -0.965 L-0.548 -0.127 Z M0.091 1.219 L0.091 -1.219 L0.802 -1.219 L0.802 1.219 Z M0.548 0.127 L0.345 0.127 L0.345 0.965 L0.548 0.965 Z M0.548 -0.127 L0.548 -0.965 L0.345 -0.965 L0.345 -0.127 Z M0.985 1.219 L0.985 -1.219 L1.695 -1.219 L1.695 1.219 Z M1.441 0.127 L1.239 0.127 L1.239 0.965 L1.441 0.965 Z M1.441 -0.127 L1.441 -0.965 L1.239 -0.965 L1.239 -0.127 Z",
+     "color": "mutcd_white",
+     "material": "worn_paint",
+     "area_m2": 5.5712
+    }
+   ],
+   "variants": [],
+   "symmetry": 2
+  },
+  {
+   "id": "isa-symbol",
+   "name": "Accessible parking symbol (ISA)",
+   "category": "parking",
+   "tags": [
+    "symbol",
+    "ada"
+   ],
+   "size_m": [
+    0.597,
+    0.706
+   ],
+   "approximate": false,
+   "dims_note": "Standard size. Simplified wheelchair figure drawn in code.",
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition + SHS",
+    "where": "Section 3B.20 paragraph 18, Figure 3B-22; SHS page 10-22: symbol 28 x 24 in, 3 in stroke (special size 41 x 36 in, 4 in stroke)",
+    "url": "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3b.htm"
+   },
+   "default_color": "mutcd_white",
+   "material": "paint",
+   "layers": [
+    {
+     "path": "M0.298 -0.277 L0.298 -0.201 L0.25 -0.201 L0.187 0.003 L0.03 0.003 L0.038 0.061 L0.146 0.061 L0.146 0.137 L0.049 0.137 L0.057 0.188 L-0.019 0.198 L-0.033 0.101 L-0.07 0.104 L-0.114 0.1 L-0.136 0.094 L-0.178 0.077 L-0.215 0.052 L-0.231 0.037 L-0.26 0.003 L-0.281 -0.037 L-0.294 -0.08 L-0.298 -0.124 L-0.294 -0.169 L-0.281 -0.212 L-0.26 -0.251 L-0.231 -0.286 L-0.197 -0.315 L-0.157 -0.336 L-0.136 -0.343 L-0.092 -0.352 L-0.047 -0.352 L-0.003 -0.343 L0.038 -0.326 L0.057 -0.315 L0.092 -0.286 L0.12 -0.251 L0.141 -0.212 L0.156 -0.156 L0.194 -0.277 Z M-0.07 0.028 L-0.044 0.026 L-0.052 -0.03 L-0.014 -0.036 L-0.014 -0.074 L0.074 -0.074 L0.08 -0.095 L0.083 -0.124 L0.08 -0.154 L0.071 -0.183 L0.057 -0.209 L0.038 -0.232 L0.015 -0.251 L-0.012 -0.265 L-0.04 -0.274 L-0.07 -0.277 L-0.1 -0.274 L-0.128 -0.265 L-0.155 -0.251 L-0.178 -0.232 L-0.197 -0.209 L-0.211 -0.183 L-0.219 -0.154 L-0.222 -0.124 L-0.219 -0.095 L-0.211 -0.066 L-0.197 -0.04 L-0.178 -0.017 L-0.155 0.002 L-0.128 0.016 L-0.1 0.025 Z M0.105 0.262 L0.11 0.287 L0.105 0.312 L0.091 0.334 L0.07 0.348 L0.044 0.353 L0.019 0.348 L-0.002 0.334 L-0.017 0.312 L-0.022 0.287 L-0.017 0.262 L-0.002 0.24 L0.019 0.226 L0.044 0.221 L0.07 0.226 L0.091 0.24 Z",
+     "color": "mutcd_white",
+     "material": "paint",
+     "area_m2": 0.1455
+    }
+   ],
+   "variants": [
+    {
+     "id": "special",
+     "scale": 1.5,
+     "note": "SHS special size, 41 x 36 in"
+    }
+   ],
+   "symmetry": 1
+  },
+  {
+   "id": "isa-blue-box",
+   "name": "Accessible parking symbol on blue square",
+   "category": "parking",
+   "tags": [
+    "symbol",
+    "ada"
+   ],
+   "size_m": [
+    1.524,
+    1.524
+   ],
+   "approximate": true,
+   "dims_note": "5 ft square and 3 in border are assumptions; the symbol is standard size. The blue square is what NAIP shows (about 5 x 5 px).",
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition",
+    "where": "Section 3B.20 paragraph 19 and Figure 3B-22 (blue background with white border option)",
+    "url": "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3b.htm"
+   },
+   "default_color": "mutcd_blue",
+   "material": "paint",
+   "layers": [
+    {
+     "path": "M0.686 -0.686 L0.686 0.686 L-0.686 0.686 L-0.686 -0.686 Z",
+     "color": "mutcd_blue",
+     "material": "paint",
+     "area_m2": 1.8824
+    },
+    {
+     "path": "M-0.762 -0.762 L0.762 -0.762 L0.762 0.762 L-0.762 0.762 Z M0.686 0.686 L0.686 -0.686 L-0.686 -0.686 L-0.686 0.686 Z",
+     "color": "mutcd_white",
+     "material": "paint",
+     "area_m2": 0.4402
+    },
+    {
+     "path": "M0.292 -0.279 L0.292 -0.203 L0.244 -0.203 L0.18 0 L0.024 0 L0.032 0.058 L0.14 0.058 L0.14 0.135 L0.043 0.135 L0.05 0.185 L-0.025 0.196 L-0.039 0.098 L-0.076 0.102 L-0.121 0.097 L-0.143 0.092 L-0.184 0.075 L-0.221 0.05 L-0.253 0.018 L-0.278 -0.019 L-0.287 -0.04 L-0.3 -0.082 L-0.305 -0.127 L-0.3 -0.172 L-0.287 -0.214 L-0.266 -0.254 L-0.238 -0.289 L-0.203 -0.317 L-0.164 -0.338 L-0.121 -0.351 L-0.076 -0.356 L-0.032 -0.351 L0.011 -0.338 L0.032 -0.329 L0.069 -0.304 L0.085 -0.289 L0.114 -0.254 L0.135 -0.214 L0.15 -0.158 L0.188 -0.279 Z M-0.076 0.025 L-0.05 0.023 L-0.058 -0.033 L-0.02 -0.038 L-0.02 -0.076 L0.067 -0.076 L0.073 -0.097 L0.076 -0.127 L0.073 -0.157 L0.065 -0.185 L0.051 -0.212 L0.032 -0.235 L0.008 -0.254 L-0.018 -0.268 L-0.046 -0.276 L-0.076 -0.279 L-0.106 -0.276 L-0.135 -0.268 L-0.161 -0.254 L-0.184 -0.235 L-0.203 -0.212 L-0.217 -0.185 L-0.226 -0.157 L-0.229 -0.127 L-0.226 -0.097 L-0.217 -0.069 L-0.203 -0.042 L-0.184 -0.019 L-0.161 -0 L-0.135 0.014 L-0.106 0.022 Z M0.099 0.259 L0.104 0.284 L0.099 0.31 L0.085 0.331 L0.063 0.345 L0.038 0.351 L0.013 0.345 L-0.009 0.331 L-0.023 0.31 L-0.028 0.284 L-0.023 0.259 L-0.009 0.238 L0.013 0.223 L0.038 0.218 L0.063 0.223 L0.085 0.238 Z",
+     "color": "mutcd_white",
+     "material": "paint",
+     "area_m2": 0.1454
+    }
+   ],
+   "variants": [],
+   "symmetry": 4
+  },
+  {
+   "id": "parking-stall-line",
+   "name": "Parking stall line",
+   "category": "parking",
+   "tags": [
+    "line",
+    "parking"
+   ],
+   "size_m": [
+    0.102,
+    5.486
+   ],
+   "approximate": true,
+   "dims_note": "4 in x 18 ft; stall depth is a site design choice (typical 18 ft).",
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition",
+    "where": "Section 3B.19 and Figure 3B-21 (parking space markings shall be white); 4 in width from Section 3A.06 normal line",
+    "url": "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3b.htm"
+   },
+   "default_color": "mutcd_white",
+   "material": "paint",
+   "layers": [
+    {
+     "path": "M0.051 -2.743 L0.051 2.743 L-0.051 2.743 L-0.051 -2.743 Z",
+     "color": "mutcd_white",
+     "material": "paint",
+     "area_m2": 0.5596
+    }
+   ],
+   "variants": [],
+   "symmetry": 2,
+   "parametric": {
+    "stretch_y": "stall depth"
+   }
+  },
+  {
+   "id": "bike-symbol",
+   "name": "Bicycle lane symbol",
+   "category": "marking",
+   "tags": [
+    "symbol",
+    "bike"
+   ],
+   "size_m": [
+    1.016,
+    1.817
+   ],
+   "approximate": false,
+   "dims_note": "72 x 40 in, 4 in strokes. Simplified bicycle drawn in code.",
+   "source": {
+    "document": "FHWA MUTCD 2009 Edition + SHS",
+    "where": "Section 9C.04 and Figure 9C-3; SHS page 10-16: bicycle symbol 72 in tall",
+    "url": "https://mutcd.fhwa.dot.gov/htm/2009/part9/part9c.htm"
+   },
+   "default_color": "mutcd_white",
+   "material": "thermoplastic",
+   "layers": [
+    {
+     "path": "M-0.162 -0.633 L-0.153 -0.528 L-0.154 -0.449 L-0.166 -0.346 L-0.186 -0.263 L-0.114 -0.069 L0.008 -0.603 L0.018 -0.603 L0.228 -0.091 L0.236 -0.158 L0.213 -0.196 L0.189 -0.254 L0.171 -0.322 L0.162 -0.371 L0.154 -0.449 L0.154 -0.555 L0.166 -0.657 L0.189 -0.749 L0.222 -0.824 L0.241 -0.854 L0.262 -0.877 L0.296 -0.9 L0.33 -0.908 L0.365 -0.9 L0.398 -0.877 L0.429 -0.84 L0.456 -0.789 L0.478 -0.728 L0.494 -0.657 L0.506 -0.555 L0.508 -0.475 L0.502 -0.397 L0.484 -0.299 L0.456 -0.215 L0.429 -0.164 L0.409 -0.137 L0.387 -0.117 L0.365 -0.103 L0.343 -0.097 L0.28 0.559 L0.338 0.734 L0.135 0.908 L0.069 0.831 L0.22 0.701 L0.18 0.581 L0.229 0.565 L0.178 0.56 L0.216 0.159 L-0.06 0.159 L-0.096 0.336 L-0.051 0.336 L-0.051 0.438 L-0.254 0.438 L-0.254 0.336 L-0.199 0.336 L-0.154 0.112 L-0.249 -0.141 L-0.284 -0.109 L-0.319 -0.096 L-0.353 -0.099 L-0.387 -0.117 L-0.409 -0.137 L-0.429 -0.164 L-0.456 -0.215 L-0.478 -0.276 L-0.494 -0.346 L-0.505 -0.423 L-0.508 -0.502 L-0.505 -0.581 L-0.494 -0.657 L-0.478 -0.728 L-0.456 -0.789 L-0.429 -0.84 L-0.398 -0.877 L-0.365 -0.9 L-0.342 -0.907 L-0.319 -0.907 L-0.284 -0.894 L-0.252 -0.866 L-0.222 -0.824 L-0.197 -0.77 L-0.176 -0.705 Z M-0.357 -0.242 L-0.33 -0.202 L-0.31 -0.23 L-0.295 -0.262 L-0.378 -0.484 L-0.283 -0.52 L-0.256 -0.448 L-0.255 -0.455 L-0.255 -0.549 L-0.259 -0.595 L-0.27 -0.66 L-0.28 -0.699 L-0.298 -0.748 L-0.316 -0.784 L-0.33 -0.802 L-0.357 -0.762 L-0.381 -0.699 L-0.398 -0.618 L-0.405 -0.549 L-0.406 -0.478 L-0.398 -0.386 L-0.381 -0.305 Z M0.357 -0.762 L0.33 -0.802 L0.31 -0.774 L0.291 -0.733 L0.275 -0.68 L0.262 -0.618 L0.255 -0.549 L0.254 -0.502 L0.257 -0.431 L0.264 -0.379 L0.28 -0.508 L0.381 -0.497 L0.356 -0.242 L0.381 -0.305 L0.394 -0.364 L0.403 -0.431 L0.406 -0.502 L0.403 -0.572 L0.394 -0.639 L0.381 -0.699 Z M0.178 0.057 L0.039 -0.283 L-0.038 0.057 Z",
+     "color": "mutcd_white",
+     "material": "thermoplastic",
+     "area_m2": 0.6778
+    }
+   ],
+   "variants": [],
+   "symmetry": 1
+  },
+  {
+   "id": "tiedown-tee",
+   "name": "Aircraft tiedown tee",
+   "category": "airport",
+   "tags": [
+    "tiedown",
+    "apron"
+   ],
+   "size_m": [
+    6.706,
+    5.563
+   ],
+   "approximate": true,
+   "dims_note": "6 in stripes (cited). 22 ft wing bar and 18 ft tail stem are assumptions (at least half of a 36 ft light-single wingspan; the pilot airport's tees measure about 7 x 6 m on NAIP); real ramps vary, so matches carry a scale.",
+   "source": {
+    "document": "FAA AC 150/5300-13B Airport Design (Change 1, 2024)",
+    "where": "Appendix E, paragraph E.2.3.2: commonly a 6 in yellow striped tee marking showing the wing axis and tail; wing anchors at the stripe ends, spaced at least half the wingspan of the critical aircraft",
+    "url": "https://www.faa.gov/airports/resources/advisory_circulars/index.cfm/go/document.current/documentNumber/150_5300-13"
+   },
+   "default_color": "faa_yellow",
+   "material": "paint",
+   "layers": [
+    {
+     "path": "M0.076 -2.781 L0.076 2.629 L3.353 2.629 L3.353 2.781 L-3.353 2.781 L-3.353 2.629 L-0.076 2.629 L-0.076 -2.781 Z",
+     "color": "faa_yellow",
+     "material": "paint",
+     "area_m2": 1.8416
+    }
+   ],
+   "variants": [
+    {
+     "id": "white",
+     "color": "mutcd_white",
+     "note": "Some ramps paint tiedowns white (AC 20-35C: white or yellow paint)."
+    }
+   ],
+   "symmetry": 1
+  },
+  {
+   "id": "tiedown-anchor",
+   "name": "Tiedown anchor with painted ring",
+   "category": "airport",
+   "tags": [
+    "tiedown",
+    "apron",
+    "metal"
+   ],
+   "size_m": [
+    0.914,
+    0.914
+   ],
+   "approximate": true,
+   "dims_note": "10 in iron casting (cited); 3 ft painted ring with 6 in stroke assumed.",
+   "source": {
+    "document": "FAA AC 20-35C Tiedown Sense (1983)",
+    "where": "Paragraph 7: anchor locations marked with white or yellow paint; concrete-paved anchor casting 10 in diameter in a 2 ft troweled depression",
+    "url": "https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_20-35C.pdf"
+   },
+   "default_color": "faa_yellow",
+   "material": "paint",
+   "layers": [
+    {
+     "path": "M0.455 -0.045 L0.457 0 L0.455 0.045 L0.448 0.089 L0.438 0.133 L0.422 0.175 L0.403 0.216 L0.38 0.254 L0.353 0.29 L0.323 0.323 L0.29 0.353 L0.254 0.38 L0.216 0.403 L0.175 0.422 L0.133 0.438 L0.089 0.448 L0.045 0.455 L0 0.457 L-0.045 0.455 L-0.089 0.448 L-0.133 0.438 L-0.175 0.422 L-0.216 0.403 L-0.254 0.38 L-0.29 0.353 L-0.323 0.323 L-0.353 0.29 L-0.38 0.254 L-0.403 0.216 L-0.422 0.175 L-0.438 0.133 L-0.448 0.089 L-0.455 0.045 L-0.457 0 L-0.455 -0.045 L-0.448 -0.089 L-0.438 -0.133 L-0.422 -0.175 L-0.403 -0.216 L-0.38 -0.254 L-0.353 -0.29 L-0.323 -0.323 L-0.29 -0.353 L-0.254 -0.38 L-0.216 -0.403 L-0.175 -0.422 L-0.133 -0.438 L-0.089 -0.448 L-0.045 -0.455 L0 -0.457 L0.045 -0.455 L0.089 -0.448 L0.133 -0.438 L0.175 -0.422 L0.216 -0.403 L0.254 -0.38 L0.29 -0.353 L0.323 -0.323 L0.353 -0.29 L0.38 -0.254 L0.403 -0.216 L0.422 -0.175 L0.438 -0.133 L0.448 -0.089 Z M0.303 0.03 L0.303 -0.03 L0.292 -0.088 L0.269 -0.144 L0.236 -0.193 L0.193 -0.236 L0.144 -0.269 L0.088 -0.292 L0.03 -0.303 L-0.03 -0.303 L-0.088 -0.292 L-0.144 -0.269 L-0.193 -0.236 L-0.236 -0.193 L-0.269 -0.144 L-0.292 -0.088 L-0.303 -0.03 L-0.303 0.03 L-0.292 0.088 L-0.269 0.144 L-0.236 0.193 L-0.193 0.236 L-0.144 0.269 L-0.088 0.292 L-0.03 0.303 L0.03 0.303 L0.088 0.292 L0.144 0.269 L0.193 0.236 L0.236 0.193 L0.269 0.144 L0.292 0.088 Z",
+     "color": "faa_yellow",
+     "material": "paint",
+     "area_m2": 0.3652
+    },
+    {
+     "path": "M0.127 0 L0.125 0.025 L0.117 0.049 L0.106 0.071 L0.09 0.09 L0.071 0.106 L0.049 0.117 L0.025 0.125 L0 0.127 L-0.025 0.125 L-0.049 0.117 L-0.071 0.106 L-0.09 0.09 L-0.106 0.071 L-0.117 0.049 L-0.125 0.025 L-0.127 0 L-0.125 -0.025 L-0.117 -0.049 L-0.106 -0.071 L-0.09 -0.09 L-0.071 -0.106 L-0.049 -0.117 L-0.025 -0.125 L0 -0.127 L0.025 -0.125 L0.049 -0.117 L0.071 -0.106 L0.09 -0.09 L0.106 -0.071 L0.117 -0.049 L0.125 -0.025 Z",
+     "color": "iron",
+     "material": "cast_iron",
+     "area_m2": 0.0506
+    }
+   ],
+   "variants": [],
+   "symmetry": 0
+  },
+  {
+   "id": "hold-short-pattern-a",
+   "name": "Runway holding position marking (Pattern A)",
+   "category": "airport",
+   "tags": [
+    "hold-short",
+    "taxiway"
+   ],
+   "size_m": [
+    7.62,
+    2.134
+   ],
+   "approximate": false,
+   "dims_note": "One 25 ft taxiway width; solid lines on the holding side (-y), dashed toward the runway (+y). Stretch along x to the real taxiway width.",
+   "source": {
+    "document": "FAA AC 150/5340-1M Change 1 (2020)",
+    "where": "Paragraph 3.3.4.1 and Figure A-13: two continuous and two dashed yellow lines, 12 in wide with 12 in spaces, dashes and spaces 3 ft; a dash is centered on the taxiway centerline",
+    "url": "https://www.faa.gov/airports/resources/advisory_circulars/index.cfm/go/document.current/documentNumber/150_5340-1"
+   },
+   "default_color": "faa_yellow",
+   "material": "paint",
+   "layers": [
+    {
+     "path": "M3.81 -0.762 L-3.81 -0.762 L-3.81 -1.067 L3.81 -1.067 Z M3.81 -0.457 L3.81 -0.152 L-3.81 -0.152 L-3.81 -0.457 Z M-3.2 0.152 L-3.2 0.457 L-3.81 0.457 L-3.81 0.152 Z M-1.372 0.457 L-2.286 0.457 L-2.286 0.152 L-1.372 0.152 Z M-3.2 0.762 L-3.2 1.067 L-3.81 1.067 L-3.81 0.762 Z M-1.372 0.762 L-1.372 1.067 L-2.286 1.067 L-2.286 0.762 Z M0.457 0.457 L-0.457 0.457 L-0.457 0.152 L0.457 0.152 Z M2.286 0.152 L2.286 0.457 L1.372 0.457 L1.372 0.152 Z M3.81 0.152 L3.81 0.457 L3.2 0.457 L3.2 0.152 Z M0.457 1.067 L-0.457 1.067 L-0.457 0.762 L0.457 0.762 Z M2.286 0.762 L2.286 1.067 L1.372 1.067 L1.372 0.762 Z M3.81 0.762 L3.81 1.067 L3.2 1.067 L3.2 0.762 Z",
+     "color": "faa_yellow",
+     "material": "paint",
+     "area_m2": 7.065
+    }
+   ],
+   "variants": [
+    {
+     "id": "6in",
+     "scale_y": 0.5,
+     "note": "Paragraph 3.3.4.1: 6 in lines and spaces allowed at airports without a tower that are not Part 139."
+    }
+   ],
+   "symmetry": 1,
+   "parametric": {
+    "stretch_x": "taxiway width"
+   }
+  },
+  {
+   "id": "manhole-24",
+   "name": "Manhole cover, round 24 in",
+   "category": "utility",
+   "tags": [
+    "cover",
+    "metal"
+   ],
+   "size_m": [
+    0.813,
+    0.813
+   ],
+   "approximate": true,
+   "dims_note": "Approximate: 24 in lid in a 32 in frame.",
+   "source": {
+    "document": "Common practice",
+    "where": "24 in clear opening is a common US minimum for sewer manholes; frame outer diameter assumed 32 in",
+    "url": "https://en.wikipedia.org/wiki/Manhole_cover"
+   },
+   "default_color": "iron",
+   "material": "cast_iron_grate",
+   "layers": [
+    {
+     "path": "M0.404 -0.04 L0.404 0.04 L0.389 0.118 L0.358 0.192 L0.314 0.258 L0.258 0.314 L0.192 0.358 L0.118 0.389 L0.04 0.404 L-0.04 0.404 L-0.118 0.389 L-0.192 0.358 L-0.258 0.314 L-0.314 0.258 L-0.358 0.192 L-0.389 0.118 L-0.404 0.04 L-0.404 -0.04 L-0.389 -0.118 L-0.358 -0.192 L-0.314 -0.258 L-0.258 -0.314 L-0.192 -0.358 L-0.118 -0.389 L-0.04 -0.404 L0.04 -0.404 L0.118 -0.389 L0.192 -0.358 L0.258 -0.314 L0.314 -0.258 L0.358 -0.192 L0.389 -0.118 Z M0.303 0.03 L0.303 -0.03 L0.292 -0.088 L0.269 -0.144 L0.236 -0.193 L0.193 -0.236 L0.144 -0.269 L0.088 -0.292 L0.03 -0.303 L-0.03 -0.303 L-0.088 -0.292 L-0.144 -0.269 L-0.193 -0.236 L-0.236 -0.193 L-0.269 -0.144 L-0.292 -0.088 L-0.303 -0.03 L-0.303 0.03 L-0.292 0.088 L-0.269 0.144 L-0.236 0.193 L-0.193 0.236 L-0.144 0.269 L-0.088 0.292 L-0.03 0.303 L0.03 0.303 L0.088 0.292 L0.144 0.269 L0.193 0.236 L0.236 0.193 L0.269 0.144 L0.292 0.088 Z",
+     "color": "iron",
+     "material": "cast_iron_grate",
+     "area_m2": 0.2251
+    },
+    {
+     "path": "M0.305 0 L0.299 0.059 L0.282 0.117 L0.253 0.169 L0.216 0.216 L0.169 0.253 L0.117 0.282 L0.059 0.299 L0 0.305 L-0.059 0.299 L-0.117 0.282 L-0.169 0.253 L-0.216 0.216 L-0.253 0.169 L-0.282 0.117 L-0.299 0.059 L-0.305 0 L-0.299 -0.059 L-0.282 -0.117 L-0.253 -0.169 L-0.216 -0.216 L-0.169 -0.253 L-0.117 -0.282 L-0.059 -0.299 L0 -0.305 L0.059 -0.299 L0.117 -0.282 L0.169 -0.253 L0.216 -0.216 L0.253 -0.169 L0.282 -0.117 L0.299 -0.059 Z",
+     "color": "iron",
+     "material": "cast_iron",
+     "area_m2": 0.2902
+    }
+   ],
+   "variants": [
+    {
+     "id": "36in",
+     "scale": 1.4,
+     "note": "Larger storm or utility manholes"
+    }
+   ],
+   "symmetry": 0
+  },
+  {
+   "id": "water-meter-box",
+   "name": "Water meter box",
+   "category": "utility",
+   "tags": [
+    "cover",
+    "box"
+   ],
+   "size_m": [
+    0.457,
+    0.635
+   ],
+   "approximate": true,
+   "dims_note": "Approximate: 15 x 22 in lid on an 18 x 25 in concrete rim.",
+   "source": {
+    "document": "Common practice",
+    "where": "Rectangular meter boxes are commonly about 13 x 24 in to 17 x 30 in; we use 15 x 22 in for the lid",
+    "url": "https://en.wikipedia.org/wiki/Water_metering"
+   },
+   "default_color": "concrete",
+   "material": "concrete",
+   "layers": [
+    {
+     "path": "M-0.229 -0.318 L0.229 -0.318 L0.229 0.318 L-0.229 0.318 Z M0.191 0.279 L0.191 -0.279 L-0.191 -0.279 L-0.191 0.279 Z",
+     "color": "concrete",
+     "material": "concrete",
+     "area_m2": 0.0781
+    },
+    {
+     "path": "M0.191 -0.279 L0.191 0.279 L-0.191 0.279 L-0.191 -0.279 Z",
+     "color": "iron",
+     "material": "cast_iron",
+     "area_m2": 0.2132
+    }
+   ],
+   "variants": [],
+   "symmetry": 2
+  },
+  {
+   "id": "valve-box",
+   "name": "Water valve box cover, round 8 in",
+   "category": "utility",
+   "tags": [
+    "cover",
+    "metal"
+   ],
+   "size_m": [
+    0.203,
+    0.203
+   ],
+   "approximate": true,
+   "dims_note": "Approximate: 8 in lid.",
+   "source": {
+    "document": "Common practice",
+    "where": "Small round valve box lids, typically 5-8 in",
+    "url": ""
+   },
+   "default_color": "iron",
+   "material": "cast_iron",
+   "layers": [
+    {
+     "path": "M0.102 0 L0.094 0.039 L0.072 0.072 L0.039 0.094 L0 0.102 L-0.039 0.094 L-0.072 0.072 L-0.094 0.039 L-0.102 0 L-0.094 -0.039 L-0.072 -0.072 L-0.039 -0.094 L0 -0.102 L0.039 -0.094 L0.072 -0.072 L0.094 -0.039 Z",
+     "color": "iron",
+     "material": "cast_iron",
+     "area_m2": 0.0318
+    }
+   ],
+   "variants": [],
+   "symmetry": 0
+  },
+  {
+   "id": "storm-grate",
+   "name": "Storm drain grate",
+   "category": "utility",
+   "tags": [
+    "grate",
+    "metal"
+   ],
+   "size_m": [
+    0.61,
+    0.914
+   ],
+   "approximate": true,
+   "dims_note": "Approximate: 24 x 36 in, long side along the gutter (+y).",
+   "source": {
+    "document": "Common practice",
+    "where": "Rectangular inlet grates are commonly about 2 x 3 ft",
+    "url": ""
+   },
+   "default_color": "iron",
+   "material": "cast_iron_grate",
+   "layers": [
+    {
+     "path": "M0.305 -0.457 L0.305 0.457 L-0.305 0.457 L-0.305 -0.457 Z",
+     "color": "iron",
+     "material": "cast_iron_grate",
+     "area_m2": 0.5575
+    }
+   ],
+   "variants": [],
+   "symmetry": 2
+  },
+  {
+   "id": "hydrant-marker",
+   "name": "Blue raised marker for a fire hydrant",
+   "category": "utility",
+   "tags": [
+    "marker",
+    "rpm"
+   ],
+   "size_m": [
+    0.102,
+    0.102
+   ],
+   "approximate": true,
+   "dims_note": "Approximate: 4 in square, about 0.7 in tall; drawn flat.",
+   "source": {
+    "document": "Common practice",
+    "where": "Many fire codes and towns place a blue retroreflective raised pavement marker near the road center line opposite a hydrant; not a MUTCD standard",
+    "url": ""
+   },
+   "default_color": "mutcd_blue",
+   "material": "raised_marker",
+   "layers": [
+    {
+     "path": "M0.051 -0.051 L0.051 0.051 L-0.051 0.051 L-0.051 -0.051 Z",
+     "color": "mutcd_blue",
+     "material": "raised_marker",
+     "area_m2": 0.0104
+    }
+   ],
+   "variants": [],
+   "symmetry": 4
+  }
+ ]
+}
