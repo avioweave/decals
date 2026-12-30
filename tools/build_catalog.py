@@ -23,14 +23,19 @@ from shapely.ops import unary_union
 FT = 0.3048
 IN = 0.0254
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CATALOG_VERSION = "0.1.0"
+CATALOG_VERSION = "0.3.0"
 
 MUTCD09 = "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3b.htm"
 MUTCD09A = "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3a.htm"
+MUTCD09D = "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3d.htm"
+MUTCD11 = "https://mutcd.fhwa.dot.gov/pdfs/11th_Edition/Part3.pdf"
 SHS_PAVE = "https://mutcd.fhwa.dot.gov/SHSe/pavement.pdf"
 AC5340 = "https://www.faa.gov/airports/resources/advisory_circulars/index.cfm/go/document.current/documentNumber/150_5340-1"
 AC5300 = "https://www.faa.gov/airports/resources/advisory_circulars/index.cfm/go/document.current/documentNumber/150_5300-13"
 AC2035 = "https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_20-35C.pdf"
+AC5340_PDF = "https://www.faa.gov/documentLibrary/media/Advisory_Circular/150-5340-1M-Chg-1-Airport-Markings.pdf"
+FDOT_TEM = ("https://fdotwww.blob.core.windows.net/sitefinity/docs/default-source/traffic/trafficservices/studies/"
+            "tem/tem-2023/chapter-4-markings.pdf")
 
 
 # ---------------------------------------------------------------- geometry helpers (feet in, shapely out)
@@ -148,13 +153,80 @@ def letter(ch):
     if ch == "Y":
         return unary_union([stroke([(s, h), (w / 2, h * 0.45)], LS), stroke([(w - s, h), (w / 2, h * 0.45)], LS),
                             stroke([(w / 2, h * 0.48), (w / 2, 0)], LS)]).intersection(box(0, 0, w * FT, h * FT))
+    if ch == "A":
+        return unary_union([stroke([(0, 0), (w / 2, h), (w, 0)], LS), stroke([(w * 0.22, h * 0.35),
+                                                                               (w * 0.78, h * 0.35)], LS)])
+    if ch == "E":
+        return unary_union([stroke([(w, h), (0, h), (0, 0), (w, 0)], LS), stroke([(0, h / 2), (w * 0.82, h / 2)], LS)])
+    if ch == "H":
+        return unary_union([stroke([(s, 0), (s, h)], LS), stroke([(w - s, 0), (w - s, h)], LS),
+                            stroke([(s, h / 2), (w - s, h / 2)], LS)])
+    if ch == "I":
+        return unary_union([stroke([(w / 2, 0), (w / 2, h)], LS), stroke([(0, h), (w, h)], LS),
+                            stroke([(0, 0), (w, 0)], LS)])
+    if ch == "P2":  # alternate name to avoid clashing with existing P when reused as substring
+        return letter("P")
+    if ch == "R":
+        return unary_union([letter("P"), stroke([(s, h * 0.55), (w - s, 0)], LS)])
+    if ch == "U":
+        return unary_union([stroke([(s, h), (s, h * 0.22)], LS), stroke([(w - s, h), (w - s, h * 0.22)], LS),
+                            stroke([(s, h * 0.22), (w / 2, 0), (w - s, h * 0.22)], LS)])
+    if ch == "V":
+        return stroke([(0, h), (w / 2, 0), (w, h)], LS)
+    if ch == "W":
+        return stroke([(0, h), (w * 0.25, 0), (w / 2, h * 0.6), (w * 0.75, 0), (w, h)], LS)
+    if ch == "X":
+        return unary_union([stroke([(0, h), (w, 0)], LS), stroke([(0, 0), (w, h)], LS)])
+    if ch == "C":
+        return stroke([(w, h * 0.85), (w * 0.15, h), (0, h * 0.5), (w * 0.15, 0), (w, h * 0.15)], LS)
+    if ch == "D":
+        return unary_union([stroke([(s, h), (s, 0)], LS),
+                            stroke([(s, h), (w * 0.6, h), (w * 0.88, h * 0.8), (w - s, h * 0.5),
+                                    (w * 0.88, h * 0.2), (w * 0.6, 0), (s, 0)], LS)])
+    if ch == "G":
+        return unary_union([letter("C"), stroke([(w * 0.55, h * 0.42), (w, h * 0.42)], LS),
+                            stroke([(w, h * 0.42), (w, h * 0.15)], LS)])
     raise KeyError(ch)
+
+
+# 7-segment digits for route numbers and runway designator numerals: a deliberately schematic, non-letterform
+# treatment (distinct from the block-letter alphabet above), same 8 ft / 2.33 ft / 10 in proportions.
+SEG = {
+    "top": [(0, 1), (1, 1)], "mid": [(0, 0.5), (1, 0.5)], "bot": [(0, 0), (1, 0)],
+    "tl": [(0, 1), (0, 0.5)], "tr": [(1, 1), (1, 0.5)], "bl": [(0, 0.5), (0, 0)], "br": [(1, 0.5), (1, 0)],
+}
+DIGIT_SEGS = {
+    "0": ["top", "tl", "tr", "bl", "br", "bot"], "1": ["tr", "br"], "2": ["top", "tr", "mid", "bl", "bot"],
+    "3": ["top", "tr", "mid", "br", "bot"], "4": ["tl", "tr", "mid", "br"], "5": ["top", "tl", "mid", "br", "bot"],
+    "6": ["top", "tl", "mid", "bl", "br", "bot"], "7": ["top", "tr", "br"],
+    "8": ["top", "tl", "tr", "mid", "bl", "br", "bot"], "9": ["top", "tl", "tr", "mid", "br", "bot"],
+}
+
+
+def digit(d):
+    w, h, s = LW, LH, SI
+    parts = [stroke([(x * w, y * h) for x, y in SEG[name]], LS * 0.9) for name in DIGIT_SEGS[d]]
+    return unary_union(parts)
+
+
+def glyph(ch):
+    return digit(ch) if ch.isdigit() else letter(ch)
 
 
 def word(text, gap=0.6):
     parts = []
     for i, ch in enumerate(text):
-        parts.append(affinity.translate(letter(ch), i * (LW + gap) * FT, 0))
+        parts.append(affinity.translate(glyph(ch), i * (LW + gap) * FT, 0))
+    return unary_union(parts)
+
+
+def word_lines(lines, gap=0.6, line_gap=2.0):
+    """Stack several word() rows along y, nearest line first (MUTCD 2009 Section 3B.21 paragraph 02: a multi-line\n    pavement word message reads in the direction of travel, first word nearest the road user)."""
+    parts = []
+    y = 0.0
+    for text in lines:
+        parts.append(affinity.translate(word(text, gap), 0, y * FT))
+        y += LH + line_gap
     return unary_union(parts)
 
 
@@ -196,6 +268,119 @@ def bike_symbol():
     return g.intersection(box(0, 0, 40 * IN, 72 * IN))
 
 
+# ---------------------------------------------------------------- road and airport additions (0.3.0)
+
+def chevron_unit(width_ft=8.0, stroke_in=12.0):
+    """One white chevron, point toward -y (approaching traffic): MUTCD 11th Ed. (2023) Section 3B.25, used in
+    gore/neutral areas between tapering channelizing lines, and reused here (mirrored/recolored) for the
+    displaced-threshold blast-pad chevron row."""
+    half = width_ft / 2
+    apex = (0, -width_ft * 0.55)
+    left = stroke([(-half, 0), apex], stroke_in)
+    right = stroke([(half, 0), apex], stroke_in)
+    return unary_union([left, right])
+
+
+def hov_diamond(w_ft=2.5, h_ft=12.0, stroke_in=6.0):
+    """Hollow white diamond, HOV preferential-lane symbol (MUTCD 2009 Section 3D.01 paragraph 02.A: lines formed\n    in a diamond shape, diamond at least 2.5 ft wide and 12 ft long, lines at least 6 in wide)."""
+    outer = P([(0, h_ft / 2), (w_ft / 2, 0), (0, -h_ft / 2), (-w_ft / 2, 0)])
+    inner = affinity.scale(outer, (w_ft - stroke_in / 6) / w_ft, (h_ft - stroke_in / 6) / h_ft, origin=(0, 0))
+    return outer.difference(inner)
+
+
+def route_shield(number, w_ft=5.0, h_ft=20.0, band_frac=0.3):
+    """Elongated US-route-shield-style pavement badge used ahead of a guide word sequence (MUTCD 11th Ed. (2023)
+    Section 3B.22 paragraph 03, option: pavement markings simulating Interstate/US/State route shields, elongated
+    for proportioning as a marking). We draw an Interstate-style shield (flat top, pointed base, red band with a
+    blue field) since that is what the Figure 2D-4 shield referenced by 3B.22 most commonly looks like repainted
+    on pavement; exact length (15-20 ft) and lane alignment follow state DOT engineering guidance (e.g. Florida
+    TEM ch. 4.2.3, Texas TMUTCD 3B.22), which MUTCD itself leaves to engineering judgment."""
+    top = h_ft * (1 - band_frac)
+    body = P([(-w_ft / 2, h_ft), (w_ft / 2, h_ft), (w_ft / 2, top * 0.55), (0, 0), (-w_ft / 2, top * 0.55)])
+    band = P([(-w_ft / 2, h_ft), (w_ft / 2, h_ft), (w_ft / 2, top), (-w_ft / 2, top)])
+    field = body.difference(band.buffer(0.01))
+    nums = affinity.scale(word(number, gap=0.5), 0.55, 0.55, origin=(0, 0))
+    nb = nums.bounds
+    nums = affinity.translate(nums, -(nb[0] + nb[2]) / 2 * FT, (top + band_frac * h_ft * 0.18) * FT - (nb[1]) * 0.55 * FT)
+    return unary_union([field]), band, nums
+
+
+def yield_line_row(n=4, lane_w_ft=12.0, base_ft=2.0, height_ft=3.0):
+    """A row of n shark-tooth yield triangles spanning one lane (MUTCD 2009 Section 3B.16 paragraph 09: base 12\n    to 24 in, height 1.5 x base; evenly spaced across the lane, points toward approaching traffic). A single\n    tooth is the existing yield-triangle item; this is the composed roadway 'yield line' placed just ahead of the\n    dashed/solid yield line at a roundabout or yield-controlled entry, matching Lewis's 4-tooth row observation."""
+    step = lane_w_ft / n
+    parts = []
+    for k in range(n):
+        cx = (-lane_w_ft / 2 + (k + 0.5) * step) * FT
+        parts.append(affinity.translate(P([(-base_ft / 2, height_ft / 2), (base_ft / 2, height_ft / 2),
+                                            (0, -height_ft / 2)]), cx, 0))
+    return unary_union(parts)
+
+
+def bowed_through_arrow(total=9.5, head=5.0, bow_ft=1.3):
+    """Non-standard variant of the standard through arrow (through_arrow()) with a deliberately bowed/curved\n    shaft: a real painted variant Lewis observed ahead of the Nutley St 'peanut' roundabout entries, used as a\n    traffic-calming/attention cue, not a MUTCD shape (same honesty convention as the Festival of Leaves oak\n    leaf marker in the 0.2.0 batch -- flag non-standard, keep the citation to the ordinary through_arrow it\n    deviates from)."""
+    tip = total
+    shaft_h = tip - head + 0.6
+    n = 10
+    left, right = [], []
+    for i in range(n + 1):
+        t = i / n
+        y = t * shaft_h
+        bow = bow_ft * math.sin(math.pi * t)
+        left.append((-0.5 + bow, y))
+        right.append((0.5 + bow, y))
+    shaft = P(left + list(reversed(right)))
+    headp = P([(0.5 + bow_ft * math.sin(math.pi), shaft_h), (HEAD_W / 2 + bow_ft * math.sin(math.pi), shaft_h),
+               (bow_ft * math.sin(math.pi), tip), (-HEAD_W / 2 + bow_ft * math.sin(math.pi), shaft_h),
+               (-0.5 + bow_ft * math.sin(math.pi), shaft_h)])
+    return unary_union([shaft, headp])
+
+
+def bowed_through_left_arrow(total=9.5, head=5.0, bow_ft=1.3):
+    """bowed_through_arrow() plus a standard left-turn branch off the bowed shaft (same non-standard local
+    variant, combined with the through-and-left movement)."""
+    base = bowed_through_arrow(total, head, bow_ft)
+    cy = (total - head + 0.6) * 0.55
+    branch = affinity.translate(turn_branch(0), 0, cy * FT)
+    return unary_union([base, branch])
+
+
+def tdzm_bar(bar_len_ft=15.0, bar_w_ft=6.0):
+    """One touchdown zone marking bar (FAA AC 150/5340-1M Change 1 (2020) paragraph 2.7.5: for a >=150 ft wide
+    runway each bar is 75 ft long x 6 ft wide). Modeled at a representative 15 ft base length with a stretch_y
+    parametric to the real 75 ft (the same stop-bar/parking-stall-line convention this catalog already uses for
+    markings longer than the 20 m per-item size cap), since one grouping's full set of bars spans most of a
+    runway's width (up to 116 ft / 35 m across both sides for the widest 3-bar grouping) and would not fit as a
+    single fixed shape either way -- the placer lays out each bar individually at the positions below."""
+    return box(-bar_w_ft / 2 * FT, 0, bar_w_ft / 2 * FT, bar_len_ft * FT)
+
+
+def threshold_stripe(stripe_w_ft=5.75, base_len_ft=15.0):
+    """One runway threshold stripe (FAA AC 150/5340-1M Change 1 (2020) paragraph 2.5 / Table 2-2: for a 150 ft
+    wide runway, 8 stripes 5.75 ft wide and 150 ft long, 5.75 ft apart, symmetric about the centerline, starting
+    20 ft past the threshold). Modeled at a representative 15 ft base length with stretch_y to the real 150 ft,
+    same convention as tdzm_bar()."""
+    return box(-stripe_w_ft / 2 * FT, 0, stripe_w_ft / 2 * FT, base_len_ft * FT)
+
+
+def runway_designator_glyph(text, tall_ft=60.0):
+    """One runway-designator glyph group (either the number, or the L/C/R letter) scaled to the FAA height (60
+    ft numerals/letters per paragraph 2.3; the 63 ft 'Rule of 69' height for 6/9 is a presentation detail we skip
+    since our schematic 7-segment digits do not have the extra-tall tips that rule compensates for). Returned as
+    its own catalog item so the combined number+letter height stays under decals' 20 m per-item size cap; the
+    renderer places the letter item a short, cited gap below the number item -- see runway-designator-* items."""
+    scale = tall_ft / LH
+    g = word(text, gap=1.0).intersection(box(-1000 * FT, 0, 1000 * FT, LH * FT))
+    g = affinity.scale(g, scale, scale, origin=(0, 0))
+    b = g.bounds
+    return affinity.translate(g, -(b[0] + b[2]) / 2, -b[1])
+
+
+def chevron_row(count, unit_w_ft=8.0):
+    parts = [affinity.translate(chevron_unit(unit_w_ft), (i - (count - 1) / 2) * unit_w_ft * 1.3 * FT, 0)
+             for i in range(count)]
+    return unary_union(parts)
+
+
 # ---------------------------------------------------------------- catalog content
 
 def colors():
@@ -210,6 +395,10 @@ def colors():
         "black": {"srgb": [22, 22, 22], "note": "Contrast outline / black paint."},
         "iron": {"srgb": [64, 62, 60], "note": "Cast iron, weathered; approximate."},
         "concrete": {"srgb": [168, 166, 158], "note": "Precast concrete; approximate."},
+        "shield_red": {"srgb": [178, 34, 52], "note": "Interstate-shield red used for the pavement route-shield "
+                                                      "marking's top band; approximate FHWA sign-red display value, "
+                                                      "not a pavement-marking retroreflective color governed by "
+                                                      "23 CFR 655."},
     }
 
 
@@ -398,6 +587,224 @@ def items():
                                                            "airports without a tower that are not Part 139."}]),
         [(unary_union(hs_parts), "faa_yellow", "paint")])
 
+    # ---- road markings, batch 2 (0.3.0): express lanes, HOV, route shields, Nutley St 'peanut' roundabout
+    add(dict(id="word-express-lanes", name="Word marking EXPRESS / LANES (two-line)", category="marking",
+             tags=["word", "two-line", "express-lanes"],
+             source=src("FHWA MUTCD 2009 Edition + SHS", "Section 3B.20 paragraph 05; paragraph 14 allows a "
+                        "multi-line word message, reading in the direction of travel with the first word nearest "
+                        "the road user (restated as 3B.21 paragraph 02 in the 11th Edition); SHS pages 10-1..10-7 "
+                        "for the elongated alphabet", MUTCD09),
+             dims_note="8 ft letters per line, two lines (EXPRESS nearest the driver, LANES beyond it), same "
+                       "simplified block letters as word-stop/word-only. word_lines() in tools/build_catalog.py "
+                       "now supports any number of stacked lines; word() alone still gives a single line.",
+             variants=[]),
+        [(word_lines(["EXPRESS", "LANES"]), "mutcd_white", "thermoplastic")])
+    add(dict(id="word-north", name="Word marking NORTH", category="marking", tags=["word", "direction"],
+             source=src("FHWA MUTCD 11th Edition (2023) + state DOT guidance", "Section 3B.22 paragraph 03 "
+                        "(pavement route-shield markings) plus cardinal-direction word markings placed downstream "
+                        "of the shield per state engineering manuals, e.g. Florida TEM Sec. 4.2.3/4.2.4 and Texas "
+                        "TMUTCD Sec. 3B.22: messages TO, LEFT, RIGHT, NORTH, SOUTH follow the route shield, each "
+                        "40-80 ft apart", FDOT_TEM),
+             dims_note="8 ft letters, same block alphabet; third element of the 'TO 495 NORTH ONLY' sequence "
+                       "(shield, direction word, ONLY word) painted as 3 separate markings along the lane.",
+             variants=[]),
+        [(word("NORTH"), "mutcd_white", "thermoplastic")])
+    add(dict(id="word-south", name="Word marking SOUTH", category="marking", tags=["word", "direction"],
+             source=src("FHWA MUTCD 11th Edition (2023) + state DOT guidance", "Same basis as word-north",
+                        FDOT_TEM),
+             dims_note="8 ft letters, same block alphabet.", variants=[]),
+        [(word("SOUTH"), "mutcd_white", "thermoplastic")])
+    add(dict(id="word-west", name="Word marking WEST", category="marking", tags=["word", "direction"],
+             source=src("FHWA MUTCD 11th Edition (2023) + state DOT guidance", "Same basis as word-north; used in "
+                        "the '66 WEST ONLY' sequence observed near the Nutley St 'peanut' interchange "
+                        "(I-66/Route 243, Vienna/Tysons, VA)", FDOT_TEM),
+             dims_note="8 ft letters, same block alphabet.", variants=[]),
+        [(word("WEST"), "mutcd_white", "thermoplastic")])
+    shield_field, shield_band, shield_nums = route_shield("495")
+    add(dict(id="route-shield-495", name="Pavement route shield, '495' (Interstate style)", category="marking",
+             tags=["word", "route-shield", "guide"],
+             source=src("FHWA MUTCD 11th Edition (2023) + FDOT TEM Sec. 4.2.3 / Texas TMUTCD Sec. 3B.22",
+                        "MUTCD 3B.22 paragraph 03 (option): pavement markings simulating Interstate/US/State route "
+                        "shields, elongated for proportioning, may guide road users to destinations; state manuals "
+                        "fix the painted length (15-20 ft), preformed thermoplastic, centered in the lane, "
+                        "followed downstream by TO/direction/ONLY word markings -- e.g. 'TO 495 NORTH ONLY' as 3 "
+                        "separate pavement markings (shield, then NORTH, then ONLY) along one lane", FDOT_TEM),
+             approximate=True,
+             dims_note="20 ft long (limited-access value) assumed; the shield outline (flat top, pointed base, red "
+                       "band, blue field) and its proportions are our own simplified drawing of a US Interstate "
+                       "shield, not traced. Route number is parametric in code (route_shield(number)); only '495' "
+                       "is baked as a catalog item here, matching Lewis's 'TO 495 NORTH/SOUTH ONLY' observation.",
+             variants=[]),
+        [(shield_field, "mutcd_blue", "thermoplastic"), (shield_band, "shield_red", "thermoplastic"),
+         (shield_nums, "mutcd_white", "thermoplastic")])
+    shield66_field, shield66_band, shield66_nums = route_shield("66", h_ft=15.0)
+    add(dict(id="route-shield-66", name="Pavement route shield, '66' (Interstate style)", category="marking",
+             tags=["word", "route-shield", "guide"],
+             source=src("FHWA MUTCD 11th Edition (2023) + FDOT TEM Sec. 4.2.3 / Texas TMUTCD Sec. 3B.22",
+                        "Same basis as route-shield-495, 15 ft arterial/collector length; part of the '66 WEST "
+                        "ONLY' 3-marking sequence (shield, WEST, ONLY) Lewis observed approaching the Nutley St "
+                        "'peanut' interchange", FDOT_TEM),
+             approximate=True, dims_note="15 ft long (arterial/collector value, shorter than the 20 ft "
+                                        "limited-access route-shield-495).", variants=[]),
+        [(shield66_field, "mutcd_blue", "thermoplastic"), (shield66_band, "shield_red", "thermoplastic"),
+         (shield66_nums, "mutcd_white", "thermoplastic")])
+    add(dict(id="hov-diamond", name="HOV lane diamond symbol", category="marking", tags=["hov", "symbol", "diamond"],
+             source=src("FHWA MUTCD 2009 Edition", "Section 3D.01 paragraph 02.A: the preferential lane-use "
+                        "marking for HOV lanes shall consist of white lines formed in a diamond shape symbol (or "
+                        "the word message HOV); diamond at least 2.5 ft wide and 12 ft long, lines at least 6 in "
+                        "wide", MUTCD09D),
+             dims_note="2.5 x 12 ft outline diamond, 6 in lines (both minimums cited); drawn hollow (lines forming "
+                       "the diamond), matching the standard appearance, not a filled diamond.", variants=[]),
+        [(hov_diamond(), "mutcd_white", "thermoplastic")])
+    add(dict(id="lane-restriction-arrow-only-combo", name="Lane-restriction combo: arrow + ONLY (documentation)",
+             category="marking", tags=["documentation", "combo", "arrow", "word"],
+             source=src("FHWA MUTCD 11th Edition (2023)", "Section 3B.21 paragraph 04/Option 05: ONLY word "
+                        "markings should supplement lane-use arrow markings in mandatory turn lanes, in addition "
+                        "to the required arrow; the arrow and the ONLY word are two separate pavement markings "
+                        "placed in sequence in the lane (e.g. arrow-left then word-only), not a single combined "
+                        "symbol", MUTCD11),
+             approximate=True,
+             dims_note="No new shape: this entry documents the layout convention (place an existing arrow-* item, "
+                       "then the existing word-only item, further along the same lane) so a detector/placer does "
+                       "not invent a fused arrow+ONLY glyph.", variants=[]),
+        [(box(0, 0, 0.1, 0.1), "mutcd_white", "thermoplastic")])
+    add(dict(id="yield-line-row-4", name="Yield line, 4-tooth row across one lane", category="marking",
+             tags=["yield", "shark-teeth", "roundabout", "transverse"],
+             source=src("FHWA MUTCD 2009 Edition", "Section 3B.16 paragraph 09: yield-line shark's-tooth "
+                        "triangles, base 12-24 in, height 1.5x base, spaced evenly across the approach and "
+                        "pointing toward approaching traffic, placed in advance of a dashed yield line -- matches "
+                        "the 4-triangle row Lewis observed at Nutley St 'peanut' roundabout entries", MUTCD09),
+             dims_note="4 teeth evenly spaced across one 12 ft lane (our choice of lane width and count to match "
+                       "the observed row; yield-triangle is the existing single-tooth item this composes).",
+             parametric={"repeat_x": "lane width"}, variants=[]),
+        [(yield_line_row(), "mutcd_white", "thermoplastic")])
+    add(dict(id="arrow-through-bowed-local", name="Lane-use arrow, through (bowed stalk, local variant)",
+             category="marking", tags=["arrow", "lane-use", "local", "non-standard"],
+             source=src("Local observation (Nutley St 'peanut' roundabout approach, Vienna/Tysons, VA)",
+                        "A deliberately bowed/curved shaft on an otherwise standard MUTCD through arrow "
+                        "(arrow-through), used as a traffic-calming/attention cue ahead of the unusual roundabout "
+                        "entry; not a MUTCD-standard arrow shape -- same non-standard-but-real disclosure as the "
+                        "Festival of Leaves oak leaf marker (0.2.0 batch)", ""),
+             approximate=True,
+             dims_note="Same 9.5 ft length and head as arrow-through, with the 12 in shaft bowed about 1.3 ft off "
+                       "centerline at mid-length, straightening back out under the arrowhead.", variants=[]),
+        [(bowed_through_arrow(), "mutcd_white", "paint")])
+    add(dict(id="arrow-through-left-bowed-local", name="Lane-use arrow, through+left (bowed stalk, local variant)",
+             category="marking", tags=["arrow", "lane-use", "combo", "local", "non-standard"],
+             source=src("Local observation (Nutley St 'peanut' roundabout approach, Vienna/Tysons, VA)",
+                        "arrow-through-bowed-local plus a standard MUTCD left-turn branch off the same bowed "
+                        "shaft, showing both the straight-ahead and left-turn options on one painted marking; not "
+                        "a MUTCD-standard shape, same disclosure as arrow-through-bowed-local", ""),
+             approximate=True, dims_note="Bowed shaft as arrow-through-bowed-local, with the standard arrow-left "
+                                        "turn branch (R 39.375/27.563 in) grafted on partway up the shaft.",
+             variants=[]),
+        [(bowed_through_left_arrow(), "mutcd_white", "paint")])
+    add(dict(id="word-66-west-only-shield", name="Route shield '66' for the '66 WEST ONLY' sequence",
+             category="marking", tags=["word", "route-shield", "guide", "local", "alias"],
+             source=src("FHWA MUTCD 11th Edition (2023) + FDOT TEM", "Alias note: the '66 WEST ONLY' pavement "
+                        "sequence Lewis observed near the Nutley St 'peanut' reuses route-shield-66, word-west and "
+                        "the existing word-only item, painted as 3 separate markings along the lane in that order "
+                        "-- see route-shield-66's dims_note; this entry exists only so the sequence is discoverable "
+                        "by name and is not a fourth shape.", FDOT_TEM),
+             approximate=True, dims_note="Tiny placeholder shape; the real shapes are route-shield-66, word-west "
+                                        "and word-only.", variants=[]),
+        [(box(0, 0, 0.1, 0.1), "mutcd_white", "thermoplastic")])
+    add(dict(id="word-ped-xing", name="Word marking XING / PED (two-line, pedestrian crossing ahead)",
+             category="marking", tags=["word", "two-line", "pedestrian", "crossing"],
+             source=src("FHWA MUTCD 2009 Edition + SHS", "Section 3B.20 paragraph 05 and paragraph 14 (reading in "
+                        "the direction of travel, first word nearest the road user -- here XING, with PED farther "
+                        "along the lane, i.e. a driver reads XING then PED approaching a marked/unsignalized "
+                        "pedestrian crossing); SHS pages 10-1..10-7 for the elongated alphabet", MUTCD09),
+             dims_note="8 ft letters per line, same block alphabet and word_lines() stacking as "
+                       "word-express-lanes; order matches the real painted sequence Lewis observed (XING nearer, "
+                       "PED farther), not the usual 'PED XING' reading order of the two words together.",
+             variants=[]),
+        [(word_lines(["XING", "PED"]), "mutcd_white", "thermoplastic")])
+
+    # ---- airport: runway designation, displaced-threshold chevrons and touchdown zone marking (0.3.0)
+    # Scope note (see README and docs/SOURCES.md "Runway and touchdown zone markings" section for the full
+    # reasoning): AvioWeave Sim currently draws only threshold stripes and the plain designator number/letter for
+    # simple visual/non-precision runways; it does NOT yet draw aiming points, touchdown zone marking, full-width
+    # threshold stripe counts for wide runways, or displaced-threshold chevrons -- the precision-runway marking
+    # set a Dulles-scale runway needs. These items are added here, tagged "experimental", as repeatable catalog
+    # shapes (consistent with this project's reuse-first design) rather than one-off sim code, with the
+    # expectation that AvioWeave Sim's own renderer may eventually call into this catalog instead of duplicating
+    # the geometry; until then they are additive and do not change what Sim draws today.
+    rw_desig = src("FAA AC 150/5340-1M Change 1 (2020)", "Paragraph 2.3 (Runway Designation Marking) and Figure "
+                   "A-6: numerals and the letters L/C/R are 60 ft tall (63 ft for 6 and 9, per the 'Rule of 69', "
+                   "so the visible digit height still reads 60 ft); the number is nearest the threshold with the "
+                   "parallel-runway letter placed a short gap below it", AC5340_PDF)
+    for num, note in [
+        ("1", "Runway 1 (single-digit heading, no leading zero)."),
+        ("19", "The reciprocal heading of runway 1 (same physical runway, opposite landing direction)."),
+        ("12", "One threshold of a non-parallel runway 12/30."),
+        ("30", "The reciprocal threshold of runway 12/30."),
+    ]:
+        add(dict(id=f"runway-designator-num-{num}", name=f"Runway designation number, {num}", category="airport",
+                 tags=["runway-designator", "experimental"], source=rw_desig, approximate=True,
+                 dims_note=f"{note} 60 ft numerals (cited), drawn with the catalog's schematic 7-segment digits, "
+                           "not the real FAA numeral outline. Kept as its own item (not fused with an L/C/R "
+                           "letter) so the item stays under decals' 20 m per-item size cap; a parallel runway "
+                           "pairs this with one of the runway-designator-letter-* items placed just below it.",
+                 variants=[]),
+            [(runway_designator_glyph(num), "mutcd_white", "paint")])
+    for lett, note in [
+        ("L", "Left designator of a parallel pair, e.g. paired with runway-designator-num-19 for '19L'."),
+        ("C", "Center designator of 3+ parallel runways, e.g. paired with runway-designator-num-1 for '1C'."),
+        ("R", "Right designator of a parallel pair, e.g. paired with runway-designator-num-1 for '1R'."),
+    ]:
+        add(dict(id=f"runway-designator-letter-{lett.lower()}", name=f"Runway designation letter, {lett}",
+                 category="airport", tags=["runway-designator", "experimental"], source=rw_desig, approximate=True,
+                 dims_note=f"{note} 60 ft letter (cited), placed below its number item, not used at all on a "
+                           "non-parallel runway (e.g. 12/30).", variants=[]),
+            [(runway_designator_glyph(lett), "mutcd_white", "paint")])
+    add(dict(id="runway-threshold-stripe", name="Runway threshold marking stripe (single)", category="airport",
+             tags=["threshold", "experimental"],
+             source=src("FAA AC 150/5340-1M Change 1 (2020)", "Paragraph 2.5 and Table 2-2: for a 150 ft wide "
+                        "runway, 8 longitudinal stripes 5.75 ft wide and 150 ft long, spaced 5.75 ft apart, "
+                        "symmetric about the centerline, starting 20 ft past the threshold", AC5340_PDF),
+             approximate=True,
+             dims_note="One stripe of the 150 ft width / 8-stripe case (e.g. a Dulles-scale air-carrier runway); "
+                       "modeled at a representative 15 ft base length (stretch_y to the real 150 ft) since 8 "
+                       "full-length stripes spanning the full 150 ft runway width would not fit the catalog's "
+                       "20 m per-item size cap -- the placer repeats and positions all 8 per Table 2-2. "
+                       "AvioWeave Sim's own simpler threshold handling currently assumes a narrower visual "
+                       "runway (6 stripes at 75 ft width) -- see the scope note above this block.",
+             parametric={"stretch_y": "150 ft real stripe length"}, variants=[]),
+        [(threshold_stripe(), "mutcd_white", "paint")])
+    add(dict(id="runway-tdzm-bar", name="Runway touchdown zone marking bar (single)", category="airport",
+             tags=["touchdown-zone", "tdzm", "experimental"],
+             source=src("FAA AC 150/5340-1M Change 1 (2020)", "Paragraph 2.7 (Runway Touchdown Zone Marking) and "
+                        "paragraph 2.7.5: symmetric pairs of white rectangular bars in groups of one, two or "
+                        "three per side along the runway centerline, each bar 75 ft long x 6 ft wide for a "
+                        ">=150 ft wide runway, bars on the same side 5 ft apart, innermost bars 72 ft apart "
+                        "across the centerline; placed every 500 ft from the threshold with a 900 ft no-marking "
+                        "zone at the runway midpoint (Table 2-3/2-4)", AC5340_PDF),
+             approximate=True,
+             dims_note="One bar only: modeled at a representative 15 ft base length (stretch_y to the real "
+                       "75 ft) since even a single full-length bar at the real 72 ft+ lateral offsets would not "
+                       "fit the catalog's 20 m per-item size cap, let alone a whole grouping on both sides. The "
+                       "sim/placer repeats this bar to build each grouping: 1, 2 or 3 bars per side (count "
+                       "decreasing from 3 nearest the threshold to 1 nearest the runway midpoint), each side's "
+                       "innermost bar 36 ft from the centerline and successive bars 11 ft further out (6 ft bar "
+                       "+ 5 ft gap), repeated at 500 ft stations per Table 2-3/2-4. The long/thick 'aiming point' "
+                       "pair between the 3-bar and 2-bar groupings is a separate marking (paragraph 2.6), not "
+                       "this item.", parametric={"stretch_y": "75 ft real bar length"}, variants=[]),
+        [(tdzm_bar(), "mutcd_white", "paint")])
+    add(dict(id="displaced-threshold-chevron-row", name="Displaced threshold / blast pad chevron row",
+             category="airport", tags=["displaced-threshold", "blast-pad", "chevron"],
+             source=src("FAA AC 150/5340-1M Change 1 (2020)", "Blast pad/stopway surface markings: yellow chevron "
+                        "markings point in the direction of the runway (toward the landing threshold) across a "
+                        "blast pad or stopway surface preceding a displaced threshold, distinguishing it from the "
+                        "load-bearing runway surface", AC5340_PDF),
+             approximate=True,
+             dims_note="Row of 5 chevrons, same 12 in stroke / 8 ft width chevron_unit() geometry used for the "
+                       "MUTCD gore/channelizing chevron, but in faa_yellow instead of mutcd_white and pointing "
+                       "the opposite way (toward +y, the runway/threshold) since blast-pad chevrons point "
+                       "traffic toward the usable runway, not away from it as the road gore chevron does; count "
+                       "and spacing are our own choice.", variants=[]),
+        [(mirror_x(affinity.scale(chevron_row(5), 1, -1, origin=(0, 0))), "faa_yellow", "paint")])
+
     # ---- utility (all sizes approximate: no single national standard)
     add(dict(id="manhole-24", name="Manhole cover, round 24 in", category="utility", tags=["cover", "metal"],
              source=src("Common practice", "24 in clear opening is a common US minimum for sewer manholes; frame "
@@ -458,6 +865,20 @@ def line_styles():
         "taxiway-centerline": {"color": "faa_yellow", "width_m": 6 * IN, "lines": 1, "pattern": None, "source": tw},
         "taxiway-edge": {"color": "faa_yellow", "width_m": 6 * IN, "lines": 2, "spacing_m": 12 * IN,
                          "pattern": None, "source": tw},
+        "intersection-lane-guide-dotted-white": {
+            "color": "mutcd_white", "width_m": n4, "lines": 1, "pattern": [2 * FT, 4 * FT],
+            "source": src("FHWA MUTCD 2009 Edition", "Section 3B.08 Extensions Through Intersections or "
+                          "Interchanges, paragraph 03: dotted line extension markings (2 ft segments, 2-6 ft "
+                          "gaps) used to guide vehicles through an intersection on curved roadways or where "
+                          "multiple/offset turn lanes could cause confusion; Figure 3B-13 shows a dotted curve "
+                          "keeping two turn lanes from different approaches aligned through the intersection",
+                          MUTCD09),
+            "note": "Same dash pattern as extension-dotted-white, cited to 3B.08 instead of 3A.06 for this "
+                    "specific intersection-guide use. Drawn along whatever curved point list the real "
+                    "intersection needs -- every line style here is already drawn along a fitted outline rather "
+                    "than as a fixed pixel shape (see line_styles() docstring), the same mechanism the 0.2.0 "
+                    "batch used for curved/crossing taxiway-centerline guidance lines, so no new geometry "
+                    "support was needed for this curved lane-shift case."},
     }
 
 
@@ -495,7 +916,8 @@ def layer_entry(g, color, material):
 # rotational symmetry order of what an aerial sees (0 = round): the matcher only searches 360/order degrees
 SYMMETRY = {"stop-bar": 2, "crosswalk-standard": 2, "crosswalk-continental": 2, "isa-blue-box": 4,
             "parking-stall-line": 2, "tiedown-anchor": 0, "manhole-24": 0, "valve-box": 0, "water-meter-box": 2,
-            "storm-grate": 2, "hydrant-marker": 4, "word-block": 2}
+            "storm-grate": 2, "hydrant-marker": 4, "word-block": 2, "hov-diamond": 2, "yield-line-row-4": 2,
+            "runway-threshold-stripe": 2, "runway-tdzm-bar": 2, "displaced-threshold-chevron-row": 2}
 
 
 def build():
@@ -556,8 +978,12 @@ def md_table(cat):
     for k, v in cat["line_styles"].items():
         pat = "solid" if not v.get("pattern") else f"{v['pattern'][0]:.2f}, {v['pattern'][1]:.2f}"
         lines.append(f"| `{k}` | {v['color']} | {v['width_m']:.3f} | {v['lines']} | {pat} |")
-    lines += ["", "Runway designation numbers and runway markings are not in this catalog: AvioWeave Sim already draws "
-              "them from FAA NASR data (AC 150/5340-1M)."]
+    lines += ["", "Runway designation numbers (runway-designator-num-*/letter-*), threshold stripes "
+              "(runway-threshold-stripe) and touchdown zone marking bars (runway-tdzm-bar) are now in this "
+              "catalog, tagged `experimental`: AvioWeave Sim currently draws only a simpler visual/non-precision "
+              "threshold+designator for its own runways from FAA NASR data (AC 150/5340-1M); these items cover "
+              "the Dulles-scale precision-runway marking set Sim does not yet draw. See docs/SOURCES.md 'Runway "
+              "and touchdown zone markings' for the scope decision."]
     return "\n".join(lines) + "\n"
 
 

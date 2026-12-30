@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "avioweave-decals"
-version = "0.1.0"
+version = "0.3.0"
 description = "Catalog of reusable ground details (markings, tiedowns, utility covers) and a shape matcher."
 readme = "README.md"
 license = "MIT"
