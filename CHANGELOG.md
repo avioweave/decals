@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased
+
+Post-0.3.0 verification fixes:
+
+- **Fixed the published demo's blank 3D viewport.** `docs/demo.js` imported the runtime and catalog data via
+  paths that reached outside `docs/` (`../src/index.js`, `../catalog/catalog.json`). That works when a local
+  server happens to serve the repo root (as `test/browser-demo.mjs` does), but GitHub Pages' actual deploy for
+  this repo publishes only the `/docs` folder (legacy build, no Actions build step), so both imports 404 in
+  production, the top-level module import throws before the renderer is ever appended to the DOM, and the page
+  showed only the control panel with zero `<canvas>` elements and no visible error. Fix: `tools/build_catalog.py`
+  now also mirrors `src/*.js` into `docs/src/` and `catalog/catalog.json` into `docs/catalog/catalog.json` (kept
+  in sync by the same `--check`), and `docs/demo.js` imports from those local, in-`docs/` copies instead.
+- **Corrected `route-shield-495`/`route-shield-66` to the real FHWA M1-1 "Interstate Route" shield proportions
+  and colors.** They were previously a freehand badge (an even one-third red band, no border/dividing-line
+  stroke). `route_shield()` now uses the published ratios from FHWA's Standard Highway Signs Publication, 2024
+  Edition Release 5 (sign M1-1): the red/blue dividing line at 13/48 (~27.1%, not one-third) of the overall
+  height, and a white border/dividing-line stroke at 1/48 (~2.1%) of the overall height, per the sheet's own
+  "LEGEND, BORDER -- WHITE; UPPER SECTION -- RED; LOWER SECTION -- BLUE" color callout. See `docs/SOURCES.md` for
+  the full citation and what is still a simplification (the exact cut-corner keystone spline).
+- Documented honestly in `docs/SOURCES.md` that the pavement word-lettering font (`word()`/`word_lines()`) is our
+  own simplified block alphabet, not the FHWA "Standard Alphabets for Highway Signs and Pavement Markings"
+  (Series D/E) that MUTCD 3B.11/3B.20 actually calls for -- this was already true but not previously called out
+  as a named gap against that specific standard.
+
 ## 0.3.0 (2026-12-30)
 
 Second road/airport markings batch: express lanes, HOV, route shields, Dulles-scale touchdown zone markings,

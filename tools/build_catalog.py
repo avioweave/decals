@@ -30,6 +30,7 @@ MUTCD09A = "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3a.htm"
 MUTCD09D = "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3d.htm"
 MUTCD11 = "https://mutcd.fhwa.dot.gov/pdfs/11th_Edition/Part3.pdf"
 SHS_PAVE = "https://mutcd.fhwa.dot.gov/SHSe/pavement.pdf"
+SHS_M11 = "https://mutcd.fhwa.dot.gov/kno-shs_2024-release-status/pdf/2024_SHS_Release_5-Guide_Signs.pdf"
 AC5340 = "https://www.faa.gov/airports/resources/advisory_circulars/index.cfm/go/document.current/documentNumber/150_5340-1"
 AC5300 = "https://www.faa.gov/airports/resources/advisory_circulars/index.cfm/go/document.current/documentNumber/150_5300-13"
 AC2035 = "https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_20-35C.pdf"
@@ -279,21 +280,39 @@ def hov_diamond(w_ft=2.5, h_ft=12.0, stroke_in=6.0):
     return outer.difference(inner)
 
 
-def route_shield(number, w_ft=5.0, h_ft=20.0, band_frac=0.3):
+def route_shield(number, w_ft=5.0, h_ft=20.0, band_frac=13 / 48):
     """Elongated US-route-shield-style pavement badge used ahead of a guide word sequence (MUTCD 11th Ed. (2023)
     Section 3B.22 paragraph 03, option: pavement markings simulating Interstate/US/State route shields, elongated
-    for proportioning as a marking). We draw an Interstate-style shield (flat top, pointed base, red band with a
-    blue field) since that is what the Figure 2D-4 shield referenced by 3B.22 most commonly looks like repainted
-    on pavement; exact length (15-20 ft) and lane alignment follow state DOT engineering guidance (e.g. Florida
-    TEM ch. 4.2.3, Texas TMUTCD 3B.22), which MUTCD itself leaves to engineering judgment."""
+    for proportioning as a marking). The shield proportions follow FHWA Standard Highway Signs Publication, 2024
+    Edition Release 5 ("2024_SHS_Release_5-Guide_Signs.pdf"), sign designation M1-1 "INTERSTATE ROUTE (1, 2
+    DIGITS)": for every published size (A = 24, 36, 48 in, a square sign for the 1-2 digit version) the dividing
+    line between the upper and lower sections sits distance C = 6.5, 9.75, 13 in down from the top -- a constant
+    C/A = 13/48 (about 27.1%) of the overall height, not the roughly one-third a freehand badge would guess. The
+    border/dividing-line stroke width B is likewise a constant B/A = 1/48 (about 2.1%) of the overall height (B =
+    0.5, 0.75, 1 in). Per that same sheet: "COLORS: LEGEND, BORDER -- WHITE (RETROREFLECTIVE); UPPER SECTION
+    BACKGROUND -- RED (RETROREFLECTIVE); LOWER SECTION BACKGROUND -- BLUE (RETROREFLECTIVE)" -- i.e. red is only
+    the upper ~27% band, with a white border running the entire shield outline plus the white dividing line, and
+    numerals in the blue lower section (not an even red-top-third/blue-bottom-two-thirds split). We reuse both
+    ratios (band height, divider/border width) scaled to our own elongated pavement length; exact overall length
+    (15-20 ft) and lane alignment follow state DOT engineering guidance (e.g. Florida TEM ch. 4.2.3, Texas TMUTCD
+    3B.22), which MUTCD itself leaves to engineering judgment. This is NOT a literal reproduction of M1-1's exact
+    cut-corner keystone spline (the sign's "point of curvature"/corner-radius construction, e.g. G = 15 in of A =
+    24 in in FHWA's own dimension table) -- we approximate the outline with a simple pointed-base pentagon rather
+    than reconstructing the exact curved-corner geometry."""
+    border_w = (1 / 48) * h_ft
     top = h_ft * (1 - band_frac)
-    body = P([(-w_ft / 2, h_ft), (w_ft / 2, h_ft), (w_ft / 2, top * 0.55), (0, 0), (-w_ft / 2, top * 0.55)])
-    band = P([(-w_ft / 2, h_ft), (w_ft / 2, h_ft), (w_ft / 2, top), (-w_ft / 2, top)])
-    field = body.difference(band.buffer(0.01))
+    outer = P([(-w_ft / 2, h_ft), (w_ft / 2, h_ft), (w_ft / 2, top * 0.55), (0, 0), (-w_ft / 2, top * 0.55)])
+    inner = outer.buffer(-border_w, join_style="mitre")
+    border = outer.difference(inner)
+    divider = P([(-w_ft, top + border_w / 2), (w_ft, top + border_w / 2),
+                 (w_ft, top - border_w / 2), (-w_ft, top - border_w / 2)]).intersection(inner)
+    band = P([(-w_ft, h_ft), (w_ft, h_ft), (w_ft, top), (-w_ft, top)]).intersection(inner).difference(divider)
+    field = inner.difference(band).difference(divider)
     nums = affinity.scale(word(number, gap=0.5), 0.55, 0.55, origin=(0, 0))
     nb = nums.bounds
     nums = affinity.translate(nums, -(nb[0] + nb[2]) / 2 * FT, (top + band_frac * h_ft * 0.18) * FT - (nb[1]) * 0.55 * FT)
-    return unary_union([field]), band, nums
+    legend_white = unary_union([border, divider, nums])
+    return unary_union([field]), band, legend_white
 
 
 def yield_line_row(n=4, lane_w_ft=12.0, base_ft=2.0, height_ft=3.0):
@@ -868,34 +887,42 @@ def items():
                         "(I-66/Route 243, Vienna/Tysons, VA)", FDOT_TEM),
              dims_note="8 ft letters, same block alphabet.", variants=[]),
         [(word("WEST"), "mutcd_white", "thermoplastic")])
-    shield_field, shield_band, shield_nums = route_shield("495")
+    shield_field, shield_band, shield_legend = route_shield("495")
     add(dict(id="route-shield-495", name="Pavement route shield, '495' (Interstate style)", category="marking",
              tags=["word", "route-shield", "guide"],
-             source=src("FHWA MUTCD 11th Edition (2023) + FDOT TEM Sec. 4.2.3 / Texas TMUTCD Sec. 3B.22",
+             source=src("FHWA MUTCD 11th Edition (2023) + FHWA Standard Highway Signs Publication 2024 Ed. "
+                        "Release 5 (sign M1-1 'Interstate Route') + FDOT TEM Sec. 4.2.3 / Texas TMUTCD Sec. 3B.22",
                         "MUTCD 3B.22 paragraph 03 (option): pavement markings simulating Interstate/US/State route "
                         "shields, elongated for proportioning, may guide road users to destinations; state manuals "
                         "fix the painted length (15-20 ft), preformed thermoplastic, centered in the lane, "
                         "followed downstream by TO/direction/ONLY word markings -- e.g. 'TO 495 NORTH ONLY' as 3 "
-                        "separate pavement markings (shield, then NORTH, then ONLY) along one lane", FDOT_TEM),
+                        "separate pavement markings (shield, then NORTH, then ONLY) along one lane. Shield "
+                        "proportions and colors are the published M1-1 dimension table and color callout, not a "
+                        "freehand badge -- see route_shield() docstring and docs/SOURCES.md", SHS_M11),
              approximate=True,
-             dims_note="20 ft long (limited-access value) assumed; the shield outline (flat top, pointed base, red "
-                       "band, blue field) and its proportions are our own simplified drawing of a US Interstate "
-                       "shield, not traced. Route number is parametric in code (route_shield(number)); only '495' "
-                       "is baked as a catalog item here, matching Lewis's 'TO 495 NORTH/SOUTH ONLY' observation.",
+             dims_note="20 ft long (limited-access value) assumed; the shield outline's overall flat-top, "
+                       "pointed-base proportions follow M1-1's own A/C ratio (dividing line at 13/48 of the "
+                       "overall height, not an even one-third) and its white border/dividing-line width follows "
+                       "M1-1's B/A ratio (1/48 of the overall height); the exact cut-corner keystone spline is "
+                       "still our own simplified pentagon approximation, not traced from the sign artwork. Route "
+                       "number is parametric in code (route_shield(number)); only '495' is baked as a catalog "
+                       "item here, matching Lewis's 'TO 495 NORTH/SOUTH ONLY' observation.",
              variants=[]),
         [(shield_field, "mutcd_blue", "thermoplastic"), (shield_band, "shield_red", "thermoplastic"),
-         (shield_nums, "mutcd_white", "thermoplastic")])
-    shield66_field, shield66_band, shield66_nums = route_shield("66", h_ft=15.0)
+         (shield_legend, "mutcd_white", "thermoplastic")])
+    shield66_field, shield66_band, shield66_legend = route_shield("66", h_ft=15.0)
     add(dict(id="route-shield-66", name="Pavement route shield, '66' (Interstate style)", category="marking",
              tags=["word", "route-shield", "guide"],
-             source=src("FHWA MUTCD 11th Edition (2023) + FDOT TEM Sec. 4.2.3 / Texas TMUTCD Sec. 3B.22",
+             source=src("FHWA MUTCD 11th Edition (2023) + FHWA Standard Highway Signs Publication 2024 Ed. "
+                        "Release 5 (sign M1-1 'Interstate Route') + FDOT TEM Sec. 4.2.3 / Texas TMUTCD Sec. 3B.22",
                         "Same basis as route-shield-495, 15 ft arterial/collector length; part of the '66 WEST "
                         "ONLY' 3-marking sequence (shield, WEST, ONLY) Lewis observed approaching the Nutley St "
-                        "'peanut' interchange", FDOT_TEM),
+                        "'peanut' interchange", SHS_M11),
              approximate=True, dims_note="15 ft long (arterial/collector value, shorter than the 20 ft "
-                                        "limited-access route-shield-495).", variants=[]),
+                                        "limited-access route-shield-495); same M1-1 band-height/border-width "
+                                        "ratios as route-shield-495.", variants=[]),
         [(shield66_field, "mutcd_blue", "thermoplastic"), (shield66_band, "shield_red", "thermoplastic"),
-         (shield66_nums, "mutcd_white", "thermoplastic")])
+         (shield66_legend, "mutcd_white", "thermoplastic")])
     add(dict(id="hov-diamond", name="HOV lane diamond symbol", category="marking", tags=["hov", "symbol", "diamond"],
              source=src("FHWA MUTCD 2009 Edition", "Section 3D.01 paragraph 02.A: the preferential lane-use "
                         "marking for HOV lanes shall consist of white lines formed in a diamond shape symbol (or "
@@ -1275,7 +1302,16 @@ def main():
     cat = build()
     files = {os.path.join(ROOT, "catalog", "catalog.json"): json.dumps(cat, indent=1) + "\n",
              os.path.join(ROOT, "docs", "catalog.svg"): svg_sheet(cat),
-             os.path.join(ROOT, "docs", "CATALOG.md"): md_table(cat)}
+             os.path.join(ROOT, "docs", "CATALOG.md"): md_table(cat),
+             # docs/ is what GitHub Pages actually publishes (Pages source = /docs, legacy static build, no
+             # build step) -- a demo.js import reaching outside docs/ (e.g. '../src/index.js') 404s once
+             # deployed even though it works locally when the repo root happens to be served too. Keep self-
+             # contained mirrors of the runtime and the catalog data inside docs/ so the published demo can
+             # resolve everything without ever crossing the docs/ boundary.
+             os.path.join(ROOT, "docs", "catalog", "catalog.json"): json.dumps(cat, indent=1) + "\n"}
+    for name in os.listdir(os.path.join(ROOT, "src")):
+        if name.endswith(".js"):
+            files[os.path.join(ROOT, "docs", "src", name)] = open(os.path.join(ROOT, "src", name)).read()
     if "--check" in sys.argv:
         stale = [p for p, txt in files.items() if not os.path.exists(p) or open(p).read() != txt]
         if stale:

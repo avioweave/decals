@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
-import { asphaltTexture, createDecalLayer, createLineRuns, fetchCatalog, MaterialLibrary } from '../src/index.js';
+import { asphaltTexture, createDecalLayer, createLineRuns, fetchCatalog, MaterialLibrary } from './src/index.js';
 
 const el = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -10,7 +10,7 @@ el.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 2000);
 const controls = new OrbitControls(camera, renderer.domElement);
-const cat = await fetchCatalog('../catalog/catalog.json');
+const cat = await fetchCatalog('./catalog/catalog.json');
 
 // ground: a 64 x 48 m slab of asphalt with a gentle roll, so decals have to follow it
 const heightAt = (x, z) => 0.15 * Math.sin(x * 0.08) + 0.1 * Math.cos(z * 0.11);

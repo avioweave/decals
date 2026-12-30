@@ -1600,35 +1600,35 @@
    ],
    "size_m": [
     1.96,
-    6.096
+    6.157
    ],
    "approximate": true,
-   "dims_note": "20 ft long (limited-access value) assumed; the shield outline (flat top, pointed base, red band, blue field) and its proportions are our own simplified drawing of a US Interstate shield, not traced. Route number is parametric in code (route_shield(number)); only '495' is baked as a catalog item here, matching Lewis's 'TO 495 NORTH/SOUTH ONLY' observation.",
+   "dims_note": "20 ft long (limited-access value) assumed; the shield outline's overall flat-top, pointed-base proportions follow M1-1's own A/C ratio (dividing line at 13/48 of the overall height, not an even one-third) and its white border/dividing-line width follows M1-1's B/A ratio (1/48 of the overall height); the exact cut-corner keystone spline is still our own simplified pentagon approximation, not traced from the sign artwork. Route number is parametric in code (route_shield(number)); only '495' is baked as a catalog item here, matching Lewis's 'TO 495 NORTH/SOUTH ONLY' observation.",
    "source": {
-    "document": "FHWA MUTCD 11th Edition (2023) + FDOT TEM Sec. 4.2.3 / Texas TMUTCD Sec. 3B.22",
-    "where": "MUTCD 3B.22 paragraph 03 (option): pavement markings simulating Interstate/US/State route shields, elongated for proportioning, may guide road users to destinations; state manuals fix the painted length (15-20 ft), preformed thermoplastic, centered in the lane, followed downstream by TO/direction/ONLY word markings -- e.g. 'TO 495 NORTH ONLY' as 3 separate pavement markings (shield, then NORTH, then ONLY) along one lane",
-    "url": "https://fdotwww.blob.core.windows.net/sitefinity/docs/default-source/traffic/trafficservices/studies/tem/tem-2023/chapter-4-markings.pdf"
+    "document": "FHWA MUTCD 11th Edition (2023) + FHWA Standard Highway Signs Publication 2024 Ed. Release 5 (sign M1-1 'Interstate Route') + FDOT TEM Sec. 4.2.3 / Texas TMUTCD Sec. 3B.22",
+    "where": "MUTCD 3B.22 paragraph 03 (option): pavement markings simulating Interstate/US/State route shields, elongated for proportioning, may guide road users to destinations; state manuals fix the painted length (15-20 ft), preformed thermoplastic, centered in the lane, followed downstream by TO/direction/ONLY word markings -- e.g. 'TO 495 NORTH ONLY' as 3 separate pavement markings (shield, then NORTH, then ONLY) along one lane. Shield proportions and colors are the published M1-1 dimension table and color callout, not a freehand badge -- see route_shield() docstring and docs/SOURCES.md",
+    "url": "https://mutcd.fhwa.dot.gov/kno-shs_2024-release-status/pdf/2024_SHS_Release_5-Guide_Signs.pdf"
    },
    "default_color": "mutcd_blue",
    "material": "thermoplastic",
    "layers": [
     {
-     "path": "M0.544 -0.701 L0.544 1.209 L-0.98 1.209 L-0.98 -0.701 L-0.218 -3.048 Z",
+     "path": "M-0.218 -1.678 L0.127 -0.57 L0.127 1.303 L-0.563 1.303 L-0.563 -0.57 Z",
      "color": "mutcd_blue",
      "material": "thermoplastic",
-     "area_m2": 4.6993
+     "area_m2": 1.6746
     },
     {
-     "path": "M-0.98 3.048 L-0.98 1.219 L0.544 1.219 L0.544 3.048 Z",
+     "path": "M-0.563 2.601 L-0.563 1.43 L0.127 1.43 L0.127 2.601 Z",
      "color": "shield_red",
      "material": "thermoplastic",
-     "area_m2": 2.7874
+     "area_m2": 0.808
     },
     {
-     "path": "M-0.422 2.167 L-0.094 2.167 L-0.094 1.559 L0.031 1.559 L0.031 2.229 L0.052 2.229 L0.052 2.167 L0.38 2.167 L0.38 1.622 L0.052 1.622 L0.052 1.496 L0.443 1.496 L0.443 1.559 L0.506 1.559 L0.506 2.229 L0.527 2.229 L0.527 2.167 L0.854 2.167 L0.854 1.622 L0.527 1.622 L0.527 1.496 L0.917 1.496 L0.917 1.559 L0.98 1.559 L0.98 2.229 L0.917 2.229 L0.917 2.292 L0.589 2.292 L0.589 2.837 L0.917 2.837 L0.917 2.963 L0.527 2.963 L0.527 2.9 L0.443 2.9 L0.443 2.963 L0.052 2.963 L0.052 2.9 L-0.094 2.9 L-0.094 2.292 L-0.359 2.292 L-0.359 2.9 L-0.485 2.9 L-0.485 2.229 L-0.422 2.229 Z M0.115 2.837 L0.38 2.837 L0.38 2.292 L0.115 2.292 Z",
+     "path": "M0.544 -0.634 L0.544 1.612 L0.917 1.612 L0.917 1.674 L0.98 1.674 L0.98 2.345 L0.917 2.345 L0.917 2.408 L0.589 2.408 L0.589 2.953 L0.917 2.953 L0.917 3.078 L0.527 3.078 L0.527 3.018 L0.443 3.018 L0.443 3.078 L0.052 3.078 L0.052 3.018 L-0.98 3.018 L-0.98 -0.634 L-0.218 -3.078 Z M0.544 1.737 L0.544 2.282 L0.854 2.282 L0.854 1.737 Z M-0.218 -1.678 L-0.563 -0.57 L-0.563 1.303 L0.127 1.303 L0.127 -0.57 Z M0.127 1.612 L0.127 1.43 L-0.563 1.43 L-0.563 2.601 L-0.485 2.601 L-0.485 2.345 L-0.422 2.345 L-0.422 2.282 L-0.094 2.282 L-0.094 1.674 L0.031 1.674 L0.031 2.345 L0.052 2.345 L0.052 2.282 L0.127 2.282 L0.127 1.737 L0.052 1.737 L0.052 1.612 Z M0.127 2.601 L0.127 2.408 L0.115 2.408 L0.115 2.601 Z M-0.359 2.601 L-0.094 2.601 L-0.094 2.408 L-0.359 2.408 Z",
      "color": "mutcd_white",
      "material": "thermoplastic",
-     "area_m2": 0.9096
+     "area_m2": 5.4331
     }
    ],
    "variants": [],
@@ -1645,35 +1645,35 @@
    ],
    "size_m": [
     1.558,
-    4.862
+    4.971
    ],
    "approximate": true,
-   "dims_note": "15 ft long (arterial/collector value, shorter than the 20 ft limited-access route-shield-495).",
+   "dims_note": "15 ft long (arterial/collector value, shorter than the 20 ft limited-access route-shield-495); same M1-1 band-height/border-width ratios as route-shield-495.",
    "source": {
-    "document": "FHWA MUTCD 11th Edition (2023) + FDOT TEM Sec. 4.2.3 / Texas TMUTCD Sec. 3B.22",
+    "document": "FHWA MUTCD 11th Edition (2023) + FHWA Standard Highway Signs Publication 2024 Ed. Release 5 (sign M1-1 'Interstate Route') + FDOT TEM Sec. 4.2.3 / Texas TMUTCD Sec. 3B.22",
     "where": "Same basis as route-shield-495, 15 ft arterial/collector length; part of the '66 WEST ONLY' 3-marking sequence (shield, WEST, ONLY) Lewis observed approaching the Nutley St 'peanut' interchange",
-    "url": "https://fdotwww.blob.core.windows.net/sitefinity/docs/default-source/traffic/trafficservices/studies/tem/tem-2023/chapter-4-markings.pdf"
+    "url": "https://mutcd.fhwa.dot.gov/kno-shs_2024-release-status/pdf/2024_SHS_Release_5-Guide_Signs.pdf"
    },
    "default_color": "mutcd_blue",
    "material": "thermoplastic",
    "layers": [
     {
-     "path": "M0.745 -0.671 L0.745 0.759 L-0.779 0.759 L-0.779 -0.671 L-0.017 -2.431 Z",
+     "path": "M-0.017 -1.671 L0.432 -0.59 L0.432 0.801 L-0.467 0.801 L-0.467 -0.59 Z",
      "color": "mutcd_blue",
      "material": "thermoplastic",
-     "area_m2": 3.5204
+     "area_m2": 1.7364
     },
     {
-     "path": "M-0.779 2.141 L-0.779 0.769 L0.745 0.769 L0.745 2.141 Z",
+     "path": "M-0.467 1.774 L-0.467 0.896 L0.432 0.896 L0.432 1.774 Z",
      "color": "shield_red",
      "material": "thermoplastic",
-     "area_m2": 2.0909
+     "area_m2": 0.7893
     },
     {
-     "path": "M-0.149 1.027 L-0.149 0.964 L0.242 0.964 L0.242 1.027 L0.326 1.027 L0.326 0.964 L0.716 0.964 L0.716 1.027 L0.779 1.027 L0.779 1.697 L0.716 1.697 L0.716 1.76 L0.388 1.76 L0.388 2.305 L0.716 2.305 L0.716 2.431 L0.326 2.431 L0.326 2.368 L0.263 2.368 L0.263 1.697 L0.242 1.697 L0.242 1.76 L-0.086 1.76 L-0.086 2.305 L0.242 2.305 L0.242 2.431 L-0.149 2.431 L-0.149 2.368 L-0.212 2.368 L-0.212 1.027 Z M0.179 1.09 L-0.086 1.09 L-0.086 1.635 L0.179 1.635 Z M0.653 1.09 L0.388 1.09 L0.388 1.635 L0.653 1.635 Z",
+     "path": "M0.745 1.752 L0.745 2.086 L0.388 2.086 L0.388 2.36 L0.716 2.36 L0.716 2.486 L0.326 2.486 L0.326 2.423 L0.263 2.423 L0.263 2.086 L-0.086 2.086 L-0.086 2.36 L0.242 2.36 L0.242 2.486 L-0.149 2.486 L-0.149 2.423 L-0.212 2.423 L-0.212 2.086 L-0.779 2.086 L-0.779 -0.652 L-0.017 -2.486 L0.745 -0.652 L0.745 1.082 L0.779 1.082 L0.779 1.752 Z M-0.017 -1.671 L-0.467 -0.59 L-0.467 0.801 L0.432 0.801 L0.432 -0.59 Z M0.432 1.019 L0.432 0.896 L-0.467 0.896 L-0.467 1.774 L-0.212 1.774 L-0.212 1.082 L-0.149 1.082 L-0.149 1.019 L0.242 1.019 L0.242 1.082 L0.326 1.082 L0.326 1.019 Z M0.432 1.689 L0.432 1.144 L0.388 1.144 L0.388 1.689 Z M0.242 1.774 L0.263 1.774 L0.263 1.752 L0.242 1.752 Z M-0.086 1.689 L0.179 1.689 L0.179 1.144 L-0.086 1.144 Z",
      "color": "mutcd_white",
      "material": "thermoplastic",
-     "area_m2": 0.7246
+     "area_m2": 3.5505
     }
    ],
    "variants": [],

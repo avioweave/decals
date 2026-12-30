@@ -22,6 +22,7 @@ simplified block letters). The per-item `source` field names the exact section; 
 | [FHWA MUTCD 2009 Edition, Section 3B.08](https://mutcd.fhwa.dot.gov/htm/2009/part3/part3b.htm) | FHWA | public domain | `intersection-lane-guide-dotted-white` line style (dotted line extensions guiding turn lanes through an intersection on curved roadways) | section text and Figure 3B-13 read on the FHWA site (2026-12-30) |
 | [FHWA MUTCD 2009 Edition, Section 3D.01](https://mutcd.fhwa.dot.gov/htm/2009/part3/part3d.htm) | FHWA | public domain | `hov-diamond` HOV preferential-lane diamond symbol (2.5 x 12 ft, 6 in lines) | section text read on the FHWA site (2026-12-30) |
 | [FHWA MUTCD 11th Edition (2023), Part 3](https://mutcd.fhwa.dot.gov/pdfs/11th_Edition/Part3.pdf) Sections 3B.21/3B.22 | FHWA | public domain | multi-line pavement word messages (`word-express-lanes`, `word-ped-xing`), the `lane-restriction-arrow-only-combo` documentation entry, and the pavement route-shield option (`route-shield-495`, `route-shield-66`) | section text cross-checked against state-DOT MUTCD mirrors and buildspec.codes' MUTCD 11th Ed. reproduction (2026-12-30) |
+| [FHWA Standard Highway Signs Publication, 2024 Edition Release 5, Guide Signs sheet](https://mutcd.fhwa.dot.gov/kno-shs_2024-release-status/pdf/2024_SHS_Release_5-Guide_Signs.pdf) plus its [Appendix B4 dimension-description key](https://mutcd.fhwa.dot.gov/kno-shs_2024-release-status/pdf/2024_SHS_Release_5-Appendix_B4-Guide_Signs_Dimension_Descriptions.pdf), sign designation **M1-1 "Interstate Route"** | FHWA | US government work, public domain | `route-shield-495` and `route-shield-66`'s upper-red/lower-blue band-height ratio, white border/dividing-line width, and the LEGEND/BORDER=white, UPPER SECTION=red, LOWER SECTION=blue color callout | PDF dimension table read directly (2026-12-30): for the 1-2 digit, square M1-1 (A = 24/36/48 in) the dividing line sits C = 6.5/9.75/13 in from the top -- a constant C/A = 13/48 (~27.1%) -- and the border/divider stroke B = 0.5/0.75/1 in, a constant B/A = 1/48 (~2.1%); both ratios are reused in `route_shield()` (`tools/build_catalog.py`), replacing an earlier freehand guess of an even one-third red band with no border/dividing-line stroke at all. The exact cut-corner keystone spline (FHWA's own "point of curvature"/corner-radius construction, e.g. G = 15 in of A = 24 in) is still **not** reproduced -- the outline remains our own simplified pointed-base pentagon, not traced from the sign artwork; flagged in the item's `dims_note`. |
 | [Florida DOT Traffic Engineering Manual, Chapter 4 Markings](https://fdotwww.blob.core.windows.net/sitefinity/docs/default-source/traffic/trafficservices/studies/tem/tem-2023/chapter-4-markings.pdf) + Texas TMUTCD Section 3B.22 | State DOTs, implementing the MUTCD 3B.22 option | state-agency published guidance, not a federal public-domain text in its own right | route-shield pavement marking length (15-20 ft), lane-center alignment, and the shield/direction/ONLY sequencing and spacing (`word-north`, `word-south`, `word-west`) that MUTCD itself leaves to engineering judgment | PDF text read directly (2026-12-30) |
 | [FAA AC 150/5340-1M Change 1 PDF, Standards for Airport Markings (2020)](https://www.faa.gov/documentLibrary/media/Advisory_Circular/150-5340-1M-Chg-1-Airport-Markings.pdf) | FAA | US government work, public domain | runway designation numerals/letters (paragraph 2.3, Figure A-6), threshold stripe count/spacing (paragraph 2.5, Table 2-2), touchdown zone marking bar dimensions and grouping layout (paragraph 2.7, Table 2-3/2-4), displaced-threshold/blast-pad chevrons | PDF text read directly (2026-12-30); used for `runway-designator-num-*`/`runway-designator-letter-*`, `runway-threshold-stripe`, `runway-tdzm-bar`, `displaced-threshold-chevron-row` |
 
@@ -61,11 +62,37 @@ valve box (8 in), storm grate (24 x 36 in) and the blue hydrant marker (4 in rai
 flagged `approximate: true`. The tiedown tee's bar and stem lengths and the ISA blue square (5 ft) are also
 assumptions. Replace any of them with a local utility's or airport's drawing when one is available.
 
-The route-shield items' outline/proportions, the bowed-stalk arrow variants' bow amount, the yield-line-row-4
-lane width/tooth count, and the runway-designator/threshold-stripe/tdzm-bar items' representative base length
-(before `stretch_y`) are likewise flagged `approximate: true`: each cites a real stroke width, minimum size or
-spacing, but leaves the overall composition to our own choice where the standard (or, for the Nutley St items,
-the absence of any standard) does not fix it.
+The route-shield items' exact cut-corner keystone outline (the M1-1 sign's curved "point of curvature" corner
+construction -- see the M1-1 row above), the bowed-stalk arrow variants' bow amount, the yield-line-row-4 lane
+width/tooth count, and the runway-designator/threshold-stripe/tdzm-bar items' representative base length (before
+`stretch_y`) are likewise flagged `approximate: true`: each cites a real stroke width, minimum size, spacing or
+(for the route shields) an exact published ratio for the parts we did reproduce (band height, border/divider
+width, colors), but leaves the rest of the composition to our own choice where the standard (or, for the Nutley
+St items, the absence of any standard) does not fix it.
+
+## Pavement word-lettering font: a known simplification, not FHWA Series D/E
+
+`word()`/`word_lines()` in `tools/build_catalog.py` draw every pavement word marking (`word-stop`, `word-only`,
+`word-express-lanes`, the route-shield numerals, etc.) with our own hand-built block letters: straight strokes
+and simple curves sized to the cited letter height (8 ft for most words, scaled down inside `route_shield()`),
+never traced from, or built against the control points of, any real typeface. The actual governing standard for
+pavement word and symbol markings is **MUTCD Section 3B.11 ("Word and Symbol Markings") / 3B.20**, which calls
+for letters and numerals conforming to the FHWA **"Standard Alphabets for Highway Signs and Pavement Markings"**
+-- in practice **Series D or Series E (Modified)** sized and elongated per the SHS pavement-marking pages (the
+same `docs/SOURCES.md` SHS pavement-markings citation above gives the elongated-alphabet proportions we *did*
+use for letter height/stroke width, but not the actual Series D/E letterform shapes).
+
+Our glyphs (`letter()`/`digit()` in `tools/build_catalog.py`) are a deliberately schematic look-alike, not a
+reproduction of those FHWA letterforms -- the digits in particular are drawn as a 7-segment display, a shape
+FHWA's Standard Alphabets do not use at all. Every word-marking item's `dims_note`/`source.where` cites the real
+height/stroke-width figures faithfully, but none of them should be read as claiming MUTCD-exact letterform
+geometry; this paragraph is that disclosure.
+
+What exact compliance would take: FHWA publishes the Standard Alphabets as a free, public-domain vector font
+(outline drawings for Series B through Series F, available from FHWA's own site and mirrored by several state
+DOTs), so the honest fix is to source that published outline data and either vectorize the real glyph paths into
+`tools/build_catalog.py` or render the letters via an actual Series D/E font file at build time, rather than
+reusing this project's own freehand strokes.
 
 The compass calibration pad rose, the helipad markings' overall pad size, the apron/hangar dash-line run lengths,
 and the road chevron/hatch/no-parking item sizes are all flagged `approximate: true` for the same reason: each
