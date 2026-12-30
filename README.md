@@ -6,7 +6,7 @@ real-world dimensions, a default color and a PBR material preset. A three.js run
 one draw call per material, and a Python matcher lets a detector (AvioWeave Terrain) reuse an existing shape instead
 of inventing a new one. Part of the AvioWeave family.
 
-Status: v0.1.0, public on GitHub at `avioweave/decals`; not yet published to npm as `@avioweave/decals`.
+Status: v0.2.0, public on GitHub at `avioweave/decals`; not yet published to npm as `@avioweave/decals`.
 
 ![Every catalog item](docs/catalog.svg)
 
@@ -17,21 +17,50 @@ the same everywhere, so it is stored once here and placed by reference `{catalog
 color}`. Long lines along roads are not shapes at all: they are **line styles** (width, color, dash pattern, single or
 double) drawn along a road outline.
 
-## What is in it (25 items, 13 line styles)
+## What is in it (35 items, 17 line styles)
 
 | Category | Items |
 |---|---|
-| marking | lane-use arrows (through, left, right, through-left, through-right, U-turn), stop line, yield triangle, crosswalks (two-line, continental), STOP, ONLY, generic word block, bicycle symbol |
-| parking | ISA symbol, ISA on blue square, parking stall line |
-| airport | tiedown tee, tiedown anchor with painted ring, runway holding position (Pattern A, 12 in and 6 in) |
+| marking | lane-use arrows (through, left, right, through-left, through-right, U-turn), stop line, yield triangle, crosswalks (two-line, continental), STOP, ONLY, generic word block, bicycle symbol, channelizing chevron, median/island nose hatch, two-way left-turn lane opening hatch, Festival of Leaves oak leaf marker (local, non-standard) |
+| parking | ISA symbol, ISA on blue square, parking stall line, no parking / no stopping cross-hatch zone |
+| airport | tiedown tee, tiedown anchor with painted ring, runway holding position (Pattern A, 12 in and 6 in), taxiway/taxiway intersection holding position, compass calibration pad rose (12 point), hangar apron short-dash guide line, helipad marking (FAA standard and simplified civilian) |
 | utility | 24 in manhole, water meter box, valve box, storm grate, blue hydrant marker |
-| line styles | lane solid / dashed (10 ft on, 30 ft off) / dotted, edge white and yellow, center dashed / solid / double yellow, solid-dashed, wide white, taxiway centerline, taxiway edge |
+| line styles | lane solid / dashed (10 ft on, 30 ft off) / dotted, edge white and yellow, center dashed / solid / double yellow, solid-dashed, wide white, taxiway centerline, taxiway edge, runway edge white, apron edge dashed yellow, apron boundary short dash, two-way left-turn lane yellow |
 
 Full table with sizes and the exact section each one comes from: [docs/CATALOG.md](docs/CATALOG.md). Sources and
-licenses: [docs/SOURCES.md](docs/SOURCES.md). In short: US MUTCD 2009 (and 2023) and FHWA's Standard Highway Signs
-book for road markings, FAA AC 150/5340-1M, AC 150/5300-13B and AC 20-35C for airport markings (all US government
-works, public domain). Utility covers have no national standard: their sizes are typical values, flagged
-`approximate`. Runway designation numbers and runway markings are not here: AvioWeave Sim already draws them.
+licenses: [docs/SOURCES.md](docs/SOURCES.md). In short: US MUTCD 2009/2023 (and 11th Edition Part 3 for the newer
+road markings) and FHWA's Standard Highway Signs book for road markings, FAA AC 150/5340-1M, AC 150/5300-13B,
+AC 20-35C and AC 150/5390-2D (+ EB 105A) for airport and helipad markings (all US government works, public domain).
+Utility covers have no national standard: their sizes are typical values, flagged `approximate`. Runway designation
+numbers and runway markings (centerline, threshold, aiming point stripes) are still not here: AvioWeave Sim already
+draws them. This catalog does add the runway *edge* line style (a plain continuous stripe, distinct from those
+designation markings) plus taxiway guidance lines, apron/hangar markings, a compass rose, helipad markings and
+several MUTCD road items -- see the "Airport and road markings, 0.2.0" section below.
+
+Taxi *guidance* lines (single curve, 2/3/4 parallel curves, X/+ crossings, a curve bending into a straight run) are
+drawn, not stored as fixed shapes: reuse the existing `taxiway-centerline` line style by passing it whatever curved
+or crossing point lists the real taxiway layout needs (`createLineRuns` already takes an arbitrary polyline per
+run, including sharp direction changes); call it several times for parallel curves rather than adding a new shape
+or style per taxiway. Likewise, a median's two converging taper lines are two ordinary `edge-solid-*`/`center-*`
+line-style runs drawn non-parallel, not a new shape -- only the chevrons/hatching *between* them are catalog items.
+
+### Airport and road markings, 0.2.0
+
+- `hold-short-intersection`: the taxiway/taxiway intersection holding position marking (a single dashed yellow
+  line), distinct from the existing `hold-short-pattern-a` (the four-line runway holding position marking).
+- `compass-rose-12pt`: a tiedown-apron compass calibration pad rose, FAA AC 150/5300-13B Section 6.9 -- 12 radial
+  stripes every 30 degrees (4 cardinal + 8 intermediate).
+- `hangar-door-dash-line` (short dashes, apron-boundary-dash-short line style) vs. `apron-edge-dashed-yellow` (long
+  dashes): two distinct FAA-cited dash patterns for a hangar-front guide line and a taxi-lane/tiedown-area boundary.
+- `helipad-standard` (dashed FATO ring, solid TLOF ring, yellow TDPC, white cross and H) and `helipad-simplified`
+  (ring and cross only, matching common civilian/legacy practice) per FAA AC 150/5390-2D.
+- `channelizing-chevron`, `median-nose-hatch`, `twltl-opening-hatch`: MUTCD 11th Edition (2023) Section 3B.25
+  chevron/diagonal markings for a gore/neutral-area median, a channelizing island nose and a two-way left-turn
+  lane opening (the two median patterns Lewis described on US-340/55/522 and W 14th Street, Front Royal, VA).
+- `no-parking-hatch-box`: an outlined, diagonally cross-hatched no-parking/no-stopping zone (MUTCD 3B.25 para. 11).
+- `oak-leaf-marker-local`: a best-effort, explicitly non-standard stylized oak leaf for Front Royal's Festival of
+  Leaves wayfinding decal -- not FAA or MUTCD, flagged for replacement once a real reference photo is available.
+- `runway-edge-white` line style: the plain continuous runway edge stripe (36 in on runways >=100 ft wide).
 
 ## Catalog format (`catalog/catalog.json`)
 

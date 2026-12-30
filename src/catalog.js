@@ -63,7 +63,7 @@ export function validateCatalog(cat) {
   }
   for (const [k, ls] of Object.entries(cat.line_styles)) {
     if (!cat.colors[ls.color]) errs.push(`line style ${k}: unknown color`);
-    if (!(ls.width_m >= 0.05 && ls.width_m <= 0.7)) errs.push(`line style ${k}: width out of range`);
+    if (!(ls.width_m >= 0.05 && ls.width_m <= 1.0)) errs.push(`line style ${k}: width out of range`);
     if (!ls.source) errs.push(`line style ${k}: missing source`);
   }
   return errs;
