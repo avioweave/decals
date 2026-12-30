@@ -23,14 +23,17 @@ from shapely.ops import unary_union
 FT = 0.3048
 IN = 0.0254
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CATALOG_VERSION = "0.1.0"
+CATALOG_VERSION = "0.2.0"
 
 MUTCD09 = "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3b.htm"
 MUTCD09A = "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3a.htm"
+MUTCD11 = "https://mutcd.fhwa.dot.gov/pdfs/11th_Edition/Part3.pdf"
 SHS_PAVE = "https://mutcd.fhwa.dot.gov/SHSe/pavement.pdf"
 AC5340 = "https://www.faa.gov/airports/resources/advisory_circulars/index.cfm/go/document.current/documentNumber/150_5340-1"
 AC5300 = "https://www.faa.gov/airports/resources/advisory_circulars/index.cfm/go/document.current/documentNumber/150_5300-13"
 AC2035 = "https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_20-35C.pdf"
+AC5390 = "https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_150_5390_2D_Heliports.pdf"
+AIM23 = "https://faa.gov/air_traffic/publications/atpubs/aip_html/chap2_section_3.html"
 
 
 # ---------------------------------------------------------------- geometry helpers (feet in, shapely out)
@@ -194,6 +197,119 @@ def bike_symbol():
     bars = stroke([(29 * i, 58 * i), (31 * i, 64 * i), (24 * i, 70 * i)], 4)
     g = unary_union([wl, wr, frame, down, seat_post, seat, fork, bars])
     return g.intersection(box(0, 0, 40 * IN, 72 * IN))
+
+
+# ---------------------------------------------------------------- airport and road additions (0.2.0)
+
+def radial_spoke(angle_deg, length_ft, base_w_ft):
+    """Thin tapered stripe from the origin outward, used to build a compass rose."""
+    a = math.radians(angle_deg)
+    dx, dy = math.cos(a), math.sin(a)
+    px, py = -dy, dx
+    bw = base_w_ft / 2
+    tip = (dx * length_ft, dy * length_ft)
+    b1, b2 = (px * bw, py * bw), (-px * bw, -py * bw)
+    return P([b1, tip, b2])
+
+
+def compass_rose(r_cardinal=30.0, r_intermediate=20.0, hub_r=1.5):
+    """12 radial stripes every 30 degrees (AC 150/5300-13B Sec. 6.9, Figure 6-2): a compass calibration pad's
+    radial markings, labeled MN, 030, 060...330 around the pad. The 4 cardinal radials (every 3rd of the 12,
+    at 90 degree spacing) are drawn longer/wider than the 8 intermediate ones purely for the aerial look; the AC
+    does not specify this, nor a pad diameter (it varies with the design aircraft)."""
+    parts = [disc(0, 0, hub_r)]
+    for k in range(12):
+        ang = k * 30
+        cardinal = (k % 3 == 0)
+        parts.append(radial_spoke(ang, r_cardinal if cardinal else r_intermediate, 2.5 if cardinal else 1.5))
+    return unary_union(parts)
+
+
+def dashed_row(half_width_ft, dash_ft, gap_ft, line_w_ft, centered=True):
+    """A single dashed transverse line across +-half_width_ft, dash centered at x=0."""
+    period = dash_ft + gap_ft
+    n = int(math.ceil(half_width_ft / period)) + 2
+    parts = []
+    for k in range(-n, n + 1):
+        s = -dash_ft / 2 + k * period if centered else k * period
+        x0, x1 = max(s, -half_width_ft), min(s + dash_ft, half_width_ft)
+        if x1 - x0 > 0.05:
+            parts.append(box(x0 * FT, -line_w_ft / 2 * FT, x1 * FT, line_w_ft / 2 * FT))
+    return unary_union(parts)
+
+
+def heliport_h(height_ft, width_ft, stroke_in):
+    """Our own simplified block letter H, not traced or a font."""
+    s = stroke_in / 12 / 2
+    left = stroke([(-width_ft / 2, -height_ft / 2), (-width_ft / 2, height_ft / 2)], stroke_in)
+    right = stroke([(width_ft / 2, -height_ft / 2), (width_ft / 2, height_ft / 2)], stroke_in)
+    bar = stroke([(-width_ft / 2, 0), (width_ft / 2, 0)], stroke_in)
+    return unary_union([left, right, bar])
+
+
+def plus_cross(arm_len_ft, arm_w_ft):
+    h = P([(-arm_w_ft / 2, -arm_len_ft / 2), (arm_w_ft / 2, -arm_len_ft / 2), (arm_w_ft / 2, arm_len_ft / 2),
+          (-arm_w_ft / 2, arm_len_ft / 2)])
+    v = P([(-arm_len_ft / 2, -arm_w_ft / 2), (arm_len_ft / 2, -arm_w_ft / 2), (arm_len_ft / 2, arm_w_ft / 2),
+          (-arm_len_ft / 2, arm_w_ft / 2)])
+    return unary_union([h, v])
+
+
+def chevron_unit(width_ft=8.0, stroke_in=12.0):
+    """One white chevron, point toward -y (approaching traffic): MUTCD 11th Ed. (2023) Section 3B.25, used in
+    gore/neutral areas between tapering channelizing lines (the tapering lines themselves are two ordinary
+    line-style polylines drawn convergent, not a new shape)."""
+    half = width_ft / 2
+    apex = (0, -width_ft * 0.55)
+    left = stroke([(-half, 0), apex], stroke_in)
+    right = stroke([(half, 0), apex], stroke_in)
+    return unary_union([left, right])
+
+
+def median_nose_hatch(count=3, stripe_len_ft=6.0, stroke_in=12.0, spacing_ft=3.0):
+    """3 diagonal hatch stripes set back from a channelizing island/median nose point, 45 degrees, white.
+    MUTCD 11th Ed. (2023) Section 3B.25: diagonal markings at least 12 in wide for >=45 mph roads (8 in below
+    45 mph, 4 in in no-parking zones); angle about 30-45 degrees to the lines they cross; spacing by engineering
+    judgment (we use 3 ft, a commonly applied value, not a federal minimum)."""
+    half = stripe_len_ft / (2 * math.sqrt(2))
+    parts = []
+    for i in range(count):
+        off = (i - (count - 1) / 2) * spacing_ft
+        parts.append(stroke([(-half + off, -half), (half + off, half)], stroke_in))
+    return unary_union(parts)
+
+
+def no_parking_hatch_box(length_ft=12.0, width_ft=8.0, border_in=4.0, stripe_in=4.0, n=5):
+    """Outlined box with diagonal cross-hatch stripes: MUTCD 11th Ed. (2023) Section 3B.25 paragraph 11, diagonal
+    markings used in no-parking zones may be 4 in wide. The box outline, its size and the stripe count/spacing are
+    our own choice (MUTCD marks a zone with diagonal lines; it does not define an enclosing box or a fixed size)."""
+    outer = box(-length_ft / 2 * FT, -width_ft / 2 * FT, length_ft / 2 * FT, width_ft / 2 * FT)
+    border = outer.difference(outer.buffer(-border_in * IN, join_style="mitre"))
+    inner = outer.buffer(-border_in * IN, join_style="mitre")
+    stripes = []
+    step = length_ft / n
+    for i in range(-1, n + 1):
+        t = (-length_ft / 2 + (i + 0.5) * step) * FT
+        line = LineString([(t - width_ft * FT, -width_ft / 2 * FT), (t + width_ft * FT, width_ft / 2 * FT)])
+        stripes.append(line.buffer(stripe_in * IN / 2, cap_style="flat").intersection(inner))
+    return unary_union([border] + stripes)
+
+
+def oak_leaf():
+    """Best-effort stylized oak leaf outline for a Front Royal, VA 'Festival of Leaves' wayfinding pavement
+    marker Lewis photographed (town square parking lot toward the White Picket Fence location). This is a
+    municipal/tourism decal, not a national standard: no FAA or MUTCD document fixes its shape or size. Replace
+    with traced artwork from the real photo when available."""
+    body = affinity.scale(Point(0, 0.1).buffer(1.0, quad_segs=24), 0.9 * FT, 1.5 * FT)
+    notch1 = Point(-0.75 * FT, 0.9 * FT).buffer(0.3 * FT)
+    notch2 = Point(0.75 * FT, 0.3 * FT).buffer(0.3 * FT)
+    notch3 = Point(-0.7 * FT, -0.5 * FT).buffer(0.3 * FT)
+    leaf = body.difference(notch1).difference(notch2).difference(notch3)
+    vein = stroke([(0, -1.5), (0, 1.5)], 1.5)
+    v1 = stroke([(0, -0.3), (0.55, 0.3)], 1.0)
+    v2 = stroke([(0, 0.4), (-0.55, 1.0)], 1.0)
+    v3 = stroke([(0, -0.9), (0.45, -0.5)], 1.0)
+    return unary_union([leaf, vein, v1, v2, v3])
 
 
 # ---------------------------------------------------------------- catalog content
@@ -397,6 +513,143 @@ def items():
              variants=[{"id": "6in", "scale_y": 0.5, "note": "Paragraph 3.3.4.1: 6 in lines and spaces allowed at "
                                                            "airports without a tower that are not Part 139."}]),
         [(unary_union(hs_parts), "faa_yellow", "paint")])
+    hsi = dashed_row(12.5, 3.0, 3.0, 1.0)
+    add(dict(id="hold-short-intersection", name="Holding position marking, taxiway/taxiway intersection",
+             category="airport", tags=["hold-short", "taxiway"],
+             source=src("FAA AC 150/5340-1M Change 1 (2020) + AIM Para 2-3-3",
+                        "Holding position markings for intersecting taxiways consist of a single dashed yellow "
+                        "line, 1 ft wide, with 3 ft dashes and 3 ft gaps, extending across the taxiway width; used "
+                        "where ATC holds aircraft short of a taxiway intersection (not covered by Pattern A, which "
+                        "is the runway holding position marking)", AIM23),
+             dims_note="One 25 ft taxiway width; stretch along x to the real taxiway width.",
+             parametric={"stretch_x": "taxiway width"}, variants=[]),
+        [(hsi, "faa_yellow", "paint")])
+    rose = compass_rose()
+    add(dict(id="compass-rose-12pt", name="Compass calibration pad rose (12 point)", category="airport",
+             tags=["compass-rose", "apron", "calibration-pad"],
+             source=src("FAA AC 150/5300-13B Airport Design (Change 1, 2024)",
+                        "Section 6.9 and Figure 6-2: compass calibration pad with radial markings every 30 degrees "
+                        "(labeled MN, 030, 060...330 -- 12 radials total); pad diameter and radial color/width are "
+                        "not fixed, left to the design helicopter/aircraft and the airport operator", AC5300),
+             approximate=True,
+             dims_note="60 ft across the 4 longer cardinal radials, 40 ft across the 8 shorter intermediate ones: "
+                       "our own proportions for the aerial look, not specified by the AC (which leaves pad size to "
+                       "the user aircraft). Matches the faint star-shaped mark on the pilot airport's apron.",
+             variants=[]),
+        [(rose, "faa_yellow", "paint")])
+    apron_lead = dashed_row(11.0, 2.0, 2.0, 0.5)
+    add(dict(id="hangar-door-dash-line", name="Hangar apron short-dash guide line", category="airport",
+             tags=["apron", "hangar", "dash"],
+             source=src("FAA AC 150/5340-1M Change 1 (2020)",
+                        "Non-movement area boundary marking: two yellow lines (one solid, one dashed), 6 in wide, "
+                        "6 in apart; the dashed line's dashes are 3 ft long with 3 ft spacing. We use only the "
+                        "short-dash component as a guide line painted in front of hangar doors (visible as faint "
+                        "short dashes on the pilot airport's hangar apron); the paired solid line is not drawn here.",
+                        AC5340),
+             approximate=True,
+             dims_note="6 in wide, 3 ft dash / 3 ft gap (cited); the 22 ft run length shown here is a stand-in, "
+                       "real hangar-front lines vary with door width. Distinct from apron-edge-dashed-yellow's "
+                       "much longer 15 ft dashes.",
+             variants=[]),
+        [(apron_lead, "faa_yellow", "paint")])
+    D = 30.0  # design helicopter controlling dimension, assumed (typical light single/light twin)
+    tlof = ring(0, 0, D / 2, D / 2 - 1.0)
+    fato_r = 1.5 * D / 2
+    n_fato = 24  # dash + gap arcs around the FATO perimeter (5 ft dash, 5-6 ft gap, cited)
+    dash_deg = 360 / n_fato * (5.0 / (5.0 + 5.5))
+    fato_dashes = [band(0, 0, fato_r - 0.5, fato_r + 0.5, k * 360 / n_fato, k * 360 / n_fato + dash_deg)
+                   for k in range(n_fato)]
+    fato_ring = unary_union(fato_dashes)
+    tdpc = ring(0, 0, D / 4 + 0.75, D / 4 - 0.75)
+    cross = plus_cross(16.0, 3.0)
+    h_letter = heliport_h(5.0, 3.5, 6.0)
+    h_letter = affinity.translate(h_letter, 0, 3.0 * FT)
+    add(dict(id="helipad-standard", name="Helipad marking, FAA standard (TLOF, TDPC, cross and H)",
+             category="airport", tags=["helipad", "heliport", "tlof"],
+             source=src("FAA AC 150/5390-2D Heliport Design (2023) + EB 105A (2024)",
+                        "Section 4.4: TLOF perimeter is a solid white line 12 in wide; FATO perimeter is a dashed "
+                        "white line 12 in wide, 5 ft dashes with 5-6 ft gaps; Touchdown/Positioning Circle (TDPC) "
+                        "is a yellow circle, inner diameter 1/2 D, line width 18 in; Figure 4-3 (HOSPITAL "
+                        "Heliport): TLOF marked with an H in a white cross", AC5390),
+             approximate=True,
+             dims_note="D (design helicopter controlling dimension) assumed 30 ft, a typical light helicopter; "
+                       "FATO diameter 1.5 x D per AC 150/5390-2A's general aviation minimum. Every line width "
+                       "(TLOF 12 in solid, FATO 12 in dashed 5 ft/5-6 ft, TDPC 18 in) is cited; the overall pad "
+                       "size scales with the actual design aircraft at a real site.",
+             variants=[]),
+        [(fato_ring, "mutcd_white", "paint"), (tlof, "mutcd_white", "paint"), (tdpc, "faa_yellow", "paint"),
+         (cross, "mutcd_white", "paint"), (h_letter, "black", "paint")])
+    add(dict(id="helipad-simplified", name="Helipad marking, simplified civilian (circle and cross only)",
+             category="airport", tags=["helipad", "heliport", "tlof", "simplified"],
+             source=src("Common civilian practice (not an AC 150/5390-2 standard)",
+                        "Many small hospital and private pads simplify the full FAA marking (dashed FATO ring, "
+                        "TDPC, H) to a single painted ring and a plain white cross, as photographed at the Front "
+                        "Royal, VA area hospital and the nearby former hospital site; AC 150/5390-2D's own dashed "
+                        "circle, TDPC and H sizes still inform this item's proportions", AC5390),
+             approximate=True,
+             dims_note="Outer ring and cross use the same assumed 30 ft D as helipad-standard; no dashes, no TDPC, "
+                       "no H. Matches the old-hospital aerial (plain cross, no ring) when the ring layer is hidden.",
+             variants=[]),
+        [(ring(0, 0, D / 2, D / 2 - 1.0), "mutcd_white", "paint"), (plus_cross(16.0, 3.0), "mutcd_white", "paint")])
+
+    # ---- road markings (MUTCD 11th Edition, 2023)
+    chevron = chevron_unit()
+    add(dict(id="channelizing-chevron", name="Channelizing chevron (gore / neutral area)", category="marking",
+             tags=["median", "channelizing", "chevron"],
+             source=src("FHWA MUTCD 11th Edition (2023)",
+                        "Section 3B.25: chevron markings shall be white, point toward approaching traffic, used in "
+                        "gore/neutral areas and flush median islands; the tapering lines on each side are two "
+                        "ordinary channelizing line-style runs (not a new shape), e.g. US-340/55/522's painted "
+                        "median tapering to a point with chevrons between the lines", MUTCD11),
+             approximate=True,
+             dims_note="12 in strokes (cited minimum for >=45 mph roads); 8 ft chevron width and spacing are our "
+                       "own choice (MUTCD leaves spacing to engineering judgment). Repeat along the median.",
+             parametric={"repeat_y": 15 * FT}, variants=[]),
+        [(chevron, "mutcd_white", "thermoplastic")])
+    nose_hatch = median_nose_hatch()
+    add(dict(id="median-nose-hatch", name="Channelizing island / median nose hatch marking", category="marking",
+             tags=["median", "channelizing", "island", "diagonal"],
+             source=src("FHWA MUTCD 11th Edition (2023)",
+                        "Section 3B.25: diagonal markings at least 12 in wide (>=45 mph), used on approaches to "
+                        "channelizing islands; matches the yellow-outlined median nose with two points and 3 "
+                        "diagonal hatch lines set back from the point seen on US-340/55/522", MUTCD11),
+             approximate=True,
+             dims_note="12 in stroke (cited); 3 stripes, 45 degree angle and 3 ft spacing are our own choice for "
+                       "this specific pattern (count and spacing are not fixed nationally).",
+             variants=[]),
+        [(nose_hatch, "mutcd_white", "thermoplastic")])
+    twltl_nose = median_nose_hatch(count=3, stripe_len_ft=5.0, stroke_in=12.0, spacing_ft=2.0)
+    add(dict(id="twltl-opening-hatch", name="Two-way left-turn lane opening, diagonal hatch", category="marking",
+             tags=["median", "twltl", "diagonal"],
+             source=src("FHWA MUTCD 11th Edition (2023)",
+                        "Section 3B.05 (two-way left-turn lane) combined with Section 3B.25 (diagonal markings): "
+                        "a yellow channelizing taper opening immediately into diagonal hatching before becoming a "
+                        "center two-way left-turn lane, as seen on W 14th Street, Front Royal, VA", MUTCD11),
+             approximate=True, dims_note="Same 12 in stroke convention as median-nose-hatch, tighter 2 ft spacing "
+                                        "for a shorter opening taper; our own choice.", variants=[]),
+        [(twltl_nose, "mutcd_yellow", "thermoplastic")])
+    npbox = no_parking_hatch_box()
+    add(dict(id="no-parking-hatch-box", name="No parking / no stopping cross-hatch zone", category="parking",
+             tags=["no-parking", "hatch", "diagonal"],
+             source=src("FHWA MUTCD 11th Edition (2023)",
+                        "Section 3B.25 paragraph 11: diagonal markings used in no-parking zones or on roadways "
+                        "under 25 mph may be 4 in wide", MUTCD11),
+             approximate=True,
+             dims_note="4 in stripes (cited, no-parking case); the 12 x 8 ft outlined box, border width and "
+                       "stripe count are our own choice (MUTCD marks the zone with diagonal lines, not a box).",
+             variants=[]),
+        [(npbox, "mutcd_white", "paint")])
+    add(dict(id="oak-leaf-marker-local", name="Festival of Leaves oak leaf wayfinding marker (local, non-standard)",
+             category="marking", tags=["local", "non-standard", "wayfinding", "front-royal"],
+             source=src("Local/municipal (Front Royal, VA Festival of Leaves)",
+                        "A town wayfinding/decorative pavement marker Lewis photographed heading from the town "
+                        "square parking lot toward the White Picket Fence location; not a national MUTCD or FAA "
+                        "symbol, best-effort shape only", ""),
+             approximate=True,
+             dims_note="Best-effort stylized oak leaf, 2-3 colors assumed; refine against the real close-up photo "
+                       "when available. Flagged non-standard: do not treat as a cited MUTCD/FAA dimension.",
+             variants=[]),
+        [(oak_leaf(), "mutcd_yellow", "paint")])
 
     # ---- utility (all sizes approximate: no single national standard)
     add(dict(id="manhole-24", name="Manhole cover, round 24 in", category="utility", tags=["cover", "metal"],
@@ -458,6 +711,40 @@ def line_styles():
         "taxiway-centerline": {"color": "faa_yellow", "width_m": 6 * IN, "lines": 1, "pattern": None, "source": tw},
         "taxiway-edge": {"color": "faa_yellow", "width_m": 6 * IN, "lines": 2, "spacing_m": 12 * IN,
                          "pattern": None, "source": tw},
+        "runway-edge-white": {"color": "mutcd_white", "width_m": 36 * IN, "lines": 1, "pattern": None,
+                              "source": src("FAA AC 150/5340-1M Change 1 (2020)",
+                                            "Runway edge marking: two continuous white stripes, one along each "
+                                            "runway edge, minimum width 36 in for runways 100 ft or wider (18 in "
+                                            "on narrower runways); a runway's own two edges are drawn as two "
+                                            "separate runs of this style, not a left/right pair of one style",
+                                            AC5340)},
+        "apron-edge-dashed-yellow": {"color": "faa_yellow", "width_m": 6 * IN, "lines": 2, "spacing_m": 6 * IN,
+                                     "pattern": [15 * FT, 25 * FT],
+                                     "source": src("FAA AC 150/5340-1M Change 1 (2020) + AIM Para 2-3-3",
+                                                    "Dashed taxiway/taxilane edge marking, used where the "
+                                                    "adjoining pavement is intended for aircraft use (e.g. an "
+                                                    "apron): broken double yellow line, each line at least 6 in "
+                                                    "wide, spaced 6 in apart edge-to-edge, dashes 15 ft long with "
+                                                    "25 ft gaps -- the longer-dash boundary between a taxi lane "
+                                                    "and the tiedown/prep area", AIM23)},
+        "apron-boundary-dash-short": {"color": "faa_yellow", "width_m": 6 * IN, "lines": 1,
+                                      "pattern": [3 * FT, 3 * FT],
+                                      "source": src("FAA AC 150/5340-1M Change 1 (2020)",
+                                                     "Non-movement area boundary marking's dashed component: 6 in "
+                                                     "wide, 3 ft dashes with 3 ft gaps; used here as the "
+                                                     "shorter-dash line painted in front of hangar doors (the "
+                                                     "paired solid line is a separate run, not part of this "
+                                                     "style)", AC5340)},
+        "twltl-yellow": {"color": "mutcd_yellow", "width_m": 4 * IN, "lines": 2, "spacing_m": 3.6576,
+                         "pattern": None, "pattern_lines": [[10 * FT, 30 * FT], None],
+                         "source": src("FHWA MUTCD 11th Edition (2023)",
+                                       "Section 3B.05: a two-way left-turn lane is bordered on each side by a "
+                                       "normal-width broken yellow line (toward the TWLTL) and a normal-width "
+                                       "solid yellow line (toward the adjacent through lane)",
+                                       MUTCD11,
+                                       "12 ft spacing (one line pair per side) is a typical TWLTL width (FHWA "
+                                       "guidance: 10-16 ft, 12-14 ft common); MUTCD itself does not fix the lane "
+                                       "width, only the marking treatment.")},
     }
 
 
@@ -495,7 +782,8 @@ def layer_entry(g, color, material):
 # rotational symmetry order of what an aerial sees (0 = round): the matcher only searches 360/order degrees
 SYMMETRY = {"stop-bar": 2, "crosswalk-standard": 2, "crosswalk-continental": 2, "isa-blue-box": 4,
             "parking-stall-line": 2, "tiedown-anchor": 0, "manhole-24": 0, "valve-box": 0, "water-meter-box": 2,
-            "storm-grate": 2, "hydrant-marker": 4, "word-block": 2}
+            "storm-grate": 2, "hydrant-marker": 4, "word-block": 2, "hold-short-intersection": 2,
+            "channelizing-chevron": 2, "median-nose-hatch": 2, "twltl-opening-hatch": 2, "no-parking-hatch-box": 2}
 
 
 def build():

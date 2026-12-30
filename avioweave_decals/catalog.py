@@ -83,7 +83,7 @@ def validate(cat):
     for k, ls in cat["line_styles"].items():
         if ls.get("color") not in cat["colors"]:
             errs.append(f"line style {k}: unknown color")
-        if not 0.05 <= ls.get("width_m", 0) <= 0.7:
+        if not 0.05 <= ls.get("width_m", 0) <= 1.0:
             errs.append(f"line style {k}: width out of range")
         if not ls.get("source"):
             errs.append(f"line style {k}: missing source")
