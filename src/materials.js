@@ -1,6 +1,8 @@
+import { EdgeAtlas } from './edges.js';
 // PBR material presets for catalog items and line runs.
+import { applyRoadPaint } from './paint.js';
 import * as THREE from 'three';
-import { ironColorTexture, ironNormalTexture, wearTexture } from './textures.js';
+import { ironColorTexture, ironNormalTexture } from './textures.js';
 
 /**
  * One MeshStandardMaterial per (material preset, color) pair, cached.
@@ -13,6 +15,7 @@ export class MaterialLibrary {
     this.catalog = catalog;
     this.opts = { wet: 0, wear: null, envMapIntensity: 1, ...opts };
     this.cache = new Map();
+    this.edges = new EdgeAtlas(catalog);
   }
 
   key(material, color) { return `${material}|${color}`; }
@@ -41,11 +44,9 @@ export class MaterialLibrary {
     });
     if (wet > 0) m.color.multiplyScalar(1 - 0.25 * wet);
     const wear = this.opts.wear ?? preset.wear ?? 0;
-    if (preset.kind === 'paint' && wear > 0) {
-      m.alphaMap = wearTexture(Math.round(wear * 20) / 20);
-      m.transparent = true;
-      m.alphaTest = 0.35;
-      m.depthWrite = false;
+    if (preset.kind === 'paint') {
+      applyRoadPaint(m, { wear, wet, atlas:this.edges.texture, traffic:this.opts.traffic, seed: this.opts.seed,
+        retro: (this.opts.retro ?? 1) * (color === 'black' ? 0 : material === 'thermoplastic' ? 1.15 : .85) });
     }
     if (preset.kind === 'metal') {
       m.normalMap = ironNormalTexture(preset.pattern || 'diamond');
@@ -58,5 +59,5 @@ export class MaterialLibrary {
     return m;
   }
 
-  dispose() { for (const m of this.cache.values()) m.dispose(); this.cache.clear(); }
+  dispose() { this.edges.texture.dispose(); for (const m of this.cache.values()) m.dispose(); this.cache.clear(); }
 }

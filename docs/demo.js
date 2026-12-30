@@ -12,8 +12,8 @@ const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 2000);
 const controls = new OrbitControls(camera, renderer.domElement);
 const cat = await fetchCatalog('./catalog/catalog.json');
 
-// ground: a 64 x 48 m slab of asphalt with a gentle roll, so decals have to follow it
-const heightAt = (x, z) => 0.15 * Math.sin(x * 0.08) + 0.1 * Math.cos(z * 0.11);
+// ground: a flat comparison board, scaled to the catalog, so decals have to follow it
+const heightAt = () => 0;
 const groundGeo = new THREE.PlaneGeometry(64, 48, 128, 96).rotateX(-Math.PI / 2);
 const gp = groundGeo.attributes.position;
 for (let i = 0; i < gp.count; i++) gp.setY(i, heightAt(gp.getX(i), gp.getZ(i)));
@@ -37,11 +37,11 @@ for (const [x, z] of [[-20, -12], [0, -12], [20, -12], [-20, 12], [0, 12], [20, 
 
 // layout: every item in a grid, each with its catalog-forward axis pointing north (-z)
 const refs = [];
-const cols = 7, dx = 8.5, dz = 9;
+const cols = 13, dx = 4.65, dz = 3.43;
 cat.items.forEach((it, k) => {
   const x = (k % cols - (cols - 1) / 2) * dx;
-  const z = (Math.floor(k / cols) - 1.5) * dz;
-  refs.push({ catalog_id: it.id, x, z, rotation_deg: 0 });
+  const z = (Math.floor(k / cols) - 5) * dz;
+  refs.push({ catalog_id: it.id, x, z, rotation_deg: 0, scale: 2.88 / Math.max(...it.size_m) });
 });
 refs.push({ catalog_id: 'tiedown-tee', x: 26, z: 18, rotation_deg: 30, variant: 'white' });
 const runs = [
@@ -55,7 +55,7 @@ const runs = [
 let opts = { wet: 0, wear: 0, hour: 14 };
 let layer, lines, mats;
 function rebuild() {
-  if (layer) { scene.remove(layer, lines); mats.dispose(); }
+  if (layer) { scene.remove(layer, lines); layer.children.forEach(b=>b.dispose()); lines.children.forEach(b=>b.geometry.dispose()); mats.dispose(); }
   mats = new MaterialLibrary(cat, { wet: opts.wet, wear: opts.wear || null });
   layer = createDecalLayer(cat, refs, { heightAt, materials: mats });
   lines = createLineRuns(cat, runs, { heightAt, materials: mats });
@@ -76,16 +76,16 @@ function setHour(h) {
 }
 
 // close-up views aim at the items of one category (positions come from the layout above)
-function centroid(filter) {
-  const rs = refs.filter((r) => filter(cat.byId.get(r.catalog_id)));
-  return [rs.reduce((s, r) => s + r.x, 0) / rs.length, rs.reduce((s, r) => s + r.z, 0) / rs.length, rs.length];
+function focus(id) {
+  const {x,z} = refs.find(r=>r.catalog_id===id);
+  return [[x, 8, z + 5], [x, 0, z]];
 }
 const views = {
-  overview: () => [[0, 46, 40], [0, 0, 0]],
-  arrows: () => { const [x, z] = centroid((it) => it.id.startsWith('arrow')); return [[x, 12, z + 13], [x, 0, z]]; },
-  words: () => { const [x, z] = centroid((it) => it.tags.includes('word')); return [[x, 10, z + 10], [x, 0, z]]; },
-  airport: () => { const [x, z] = centroid((it) => it.category === 'airport'); return [[x, 10, z + 12], [x, 0, z]]; },
-  utility: () => { const [x, z] = centroid((it) => it.category === 'utility'); return [[x, 6, z + 8], [x, 0, z]]; },
+  overview: () => [[0, 67, 22], [0, 0, 0]],
+  arrows: () => focus("arrow-through"),
+  words: () => focus("word-stop"),
+  airport: () => focus("compass-rose-12pt"),
+  utility: () => focus("manhole-24"),
   lines: () => [[0, 9, -10], [0, 0, -21]],
 };
 function look(name) {
@@ -109,7 +109,7 @@ function decalPixels() {
 
 function resize() {
   const w = el.clientWidth, h = el.clientHeight;
-  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe(el);
 

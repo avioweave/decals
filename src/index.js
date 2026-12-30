@@ -4,4 +4,7 @@ export { MaterialLibrary } from './materials.js';
 export { createDecalLayer, layerGeometry, refMatrix, ringsToShapes } from './decals.js';
 export { createLineRuns, dashIntervals, offsetPolyline } from './lines.js';
 export { asphaltTexture, ironNormalTexture, wearTexture } from './textures.js';
-export const VERSION = '0.1.0';
+export const VERSION = '0.4.0';
+export { PAINT_AGE } from './paint.js';
+export { RUBBER_TYPES, RUNWAY_PROFILES, createRubberLayer, rubberMask, tirePlan } from './rubber.js';
+export { decalSVG } from './svg.js';

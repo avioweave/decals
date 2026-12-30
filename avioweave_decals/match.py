@@ -11,7 +11,7 @@ bearing of the item's +y axis (0 = north, 90 = east), clockwise.
 import math
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageChops
 
 from .catalog import parse_path
 
@@ -63,7 +63,7 @@ def rasterize(item, m_per_px, rotation_deg=0.0, scale=1.0, mirror=False, supersa
                 pts.append(((n / 2 + e / m_per_px) * ss, (n / 2 - no / m_per_px) * ss))
             ring_img = Image.new("1", img.size, 0)
             ImageDraw.Draw(ring_img).polygon(pts, fill=1)
-            img = Image.fromarray(np.logical_xor(np.array(img), np.array(ring_img)))   # even-odd fill
+            img = ImageChops.logical_xor(img, ring_img)   # even-odd fill
         a = np.array(img, np.float32).reshape(n, ss, n, ss).mean(axis=(1, 3))
         acc = np.maximum(acc, a)
     return acc

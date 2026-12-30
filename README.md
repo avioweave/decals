@@ -1,5 +1,8 @@
 # AvioWeave Decals
 
+[Paint Studio guide](docs/STUDIO.md) · [SVG library](svg/) · [Open studio on GitHub Pages after deployment](https://avioweave.github.io/decals/studio.html)
+
+
 <img src="icon.svg" width="72" height="72" alt="icon" align="right">
 
 
@@ -20,13 +23,13 @@ the same everywhere, so it is stored once here and placed by reference `{catalog
 color}`. Long lines along roads are not shapes at all: they are **line styles** (width, color, dash pattern, single or
 double) drawn along a road outline.
 
-## What is in it (58 items, 18 line styles)
+## What is in it (139 entries including 2 placement notes, 137 SVGs, 18 line styles)
 
 | Category | Items |
 |---|---|
-| marking | lane-use arrows (through, left, right, through-left, through-right, U-turn, plus bowed-stalk local variants), stop line, yield triangle and 4-tooth yield line row, crosswalks (two-line, continental), STOP, ONLY, EXPRESS/LANES, NORTH/SOUTH/WEST, PED/XING, generic word block, bicycle symbol, channelizing chevron, median/island nose hatch, two-way left-turn lane opening hatch, HOV diamond, route shields (495, 66), Festival of Leaves oak leaf marker (local, non-standard) |
+| marking | lane-use arrows (through, left, right, through-left, through-right, U-turn, plus bowed-stalk local variants), stop line, yield triangle and 4-tooth yield line row, crosswalks (two-line, continental), STOP, ONLY, EXPRESS/LANES, NORTH/SOUTH/WEST, PED/XING, generic word block, bicycle symbol, channelizing chevron, median/island nose hatch, two-way left-turn lane opening hatch, HOV diamond, Interstate and US route shields, Festival of Leaves oak leaf marker (local, non-standard) |
 | parking | ISA symbol, ISA on blue square, parking stall line, no parking / no stopping cross-hatch zone |
-| airport | tiedown tee, tiedown anchor with painted ring, runway holding position (Pattern A, 12 in and 6 in), taxiway/taxiway intersection holding position, compass calibration pad rose (12 point), hangar apron short-dash guide line, helipad marking (FAA standard and simplified civilian), runway designator numbers/letters, runway threshold stripe, touchdown zone marking bar, displaced-threshold chevron row |
+| airport | tiedown tee, tiedown anchor with painted ring, runway holding position (Pattern A, 12 in and 6 in), taxiway/taxiway intersection holding position, compass calibration pad rose (12 point), hangar apron short-dash guide line, civil and hospital pads, runway designator numbers/letters, runway threshold stripe, touchdown zone marking bar, displaced-threshold chevron row |
 | utility | 24 in manhole, water meter box, valve box, storm grate, blue hydrant marker |
 | line styles | lane solid / dashed (10 ft on, 30 ft off) / dotted, edge white and yellow, center dashed / solid / double yellow, solid-dashed, wide white, taxiway centerline, taxiway edge, runway edge white, apron edge dashed yellow, apron boundary short dash, two-way left-turn lane yellow, intersection lane-shift guide (dotted) |
 
@@ -71,8 +74,8 @@ line-style runs drawn non-parallel, not a new shape -- only the chevrons/hatchin
   The original `compass-rose-12pt` is unchanged.
 - `hangar-door-dash-line` (short dashes, apron-boundary-dash-short line style) vs. `apron-edge-dashed-yellow` (long
   dashes): two distinct FAA-cited dash patterns for a hangar-front guide line and a taxi-lane/tiedown-area boundary.
-- `helipad-standard` (dashed FATO ring, solid TLOF ring, yellow TDPC, white cross and H) and `helipad-simplified`
-  (ring and cross only, matching common civilian/legacy practice) per FAA AC 150/5390-2D.
+- `helipad-standard` (dashed FATO ring, solid TLOF ring, yellow TDPC, white H) and `helipad-simplified`
+  (legacy ring and cross). Use `helipad-hospital` for the red H on a white cross.
 - `channelizing-chevron`, `median-nose-hatch`, `twltl-opening-hatch`: MUTCD 11th Edition (2023) Section 3B.25
   chevron/diagonal markings for a gore/neutral-area median, a channelizing island nose and a two-way left-turn
   lane opening (the two median patterns Lewis described on US-340/55/522 and W 14th Street, Front Royal, VA).
@@ -83,7 +86,7 @@ line-style runs drawn non-parallel, not a new shape -- only the chevrons/hatchin
 
 ### Road and airport markings, 0.3.0
 
-- `word-express-lanes` (two-line EXPRESS/LANES), `hov-diamond` (MUTCD 3D.01 preferential-lane HOV diamond),
+- `word-express-lanes` (two-line EXPRESS/LANES), `hov-diamond` (MUTCD 11th edition 3D.06 preferential-lane HOV diamond),
   `route-shield-495`/`route-shield-66` (pavement Interstate-style route shields, parametric by route number in
   code), `word-north`/`word-south`/`word-west` (cardinal-direction words for the shield+direction+ONLY guide
   sequence, e.g. "TO 495 NORTH ONLY" and "66 WEST ONLY"), `word-ped-xing` (two-line XING/PED crossing text in

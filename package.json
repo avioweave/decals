@@ -6,16 +6,19 @@
   "main": "src/index.js",
   "exports": {
     ".": "./src/index.js",
+    "./svg/*": "./svg/*",
     "./catalog.json": "./catalog/catalog.json",
     "./package.json": "./package.json"
   },
   "files": [
     "src/",
+    "svg/",
     "catalog/",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
+    "export:svg": "node tools/export-svg.mjs",
     "test": "node --test test/*.test.mjs",
     "test:browser": "node test/browser-demo.mjs"
   },

@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paint &amp; rubber · AvioWeave</title>
+<link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b24;color:#ecf0ed;font:15px/1.4 system-ui}header{display:flex;align-items:center;gap:14px;padding:16px 3vw;border-bottom:1px solid #324352}header b{letter-spacing:.15em;color:#87d7d2;font-size:12px}header a{margin-left:auto;color:#bcd3df}h1{font-size:22px;margin:0}main{display:grid;grid-template-columns:minmax(0,1fr) 338px;min-height:calc(100vh - 68px)}
+aside{padding:18px 24px;background:#172631}section{position:relative}#stage{position:sticky;top:0;height:calc(100vh - 69px);overflow:hidden}canvas{display:block;width:100%;height:100%}#readout{position:absolute;bottom:20px;left:20px;max-width:90%;background:#09121ae8;border-left:3px solid #efa948;padding:10px 16px;pointer-events:none}small{color:#acc3ce;display:block;margin-top:5px}label{display:block;margin:13px 0 4px;font-size:13px}input,select,button{font:inherit;accent-color:#85ddd0;min-width:0}input[type=range],select{width:100%}button,select,input[type=number]{background:#213947;color:#e8f2f6;border:1px solid #48606d;padding:8px;border-radius:5px}button{cursor:pointer}button:hover{border-color:#87d7d2}button.sel,#save{background:#96e0d2;color:#10242b;font-weight:650}nav{display:flex;gap:5px;margin-bottom:14px}nav button{flex:1}#ages button{font-size:13px;padding:6px}#save{width:100%;margin:14px 0 6px}output{float:right;color:#96e0d2}hr{border:0;border-top:1px solid #40515b;margin:17px 0}#layers label{display:flex;gap:6px;margin:4px 0}#layers input[type=color]{height:23px;width:32px;padding:0;border:0}#layers label span{flex:1}#seed{width:7em}#extra{display:flex;gap:7px;align-items:center;margin-top:12px}#snapshot{width:100%}
+@media(max-width:740px){header{flex-wrap:wrap}main{display:block}#stage{height:54vh}h1{font-size:17px}aside{padding:15px}header a{font-size:12px}#readout{font-size:12px;bottom:8px;left:8px}}
+select{height:39px}#options{display:flex;gap:6px;margin-top:8px}#options button{flex:1;font-size:13px}input[type=number]{width:100%}</style>
+<script type=importmap>{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<header><b>AVIOWEAVE</b><h1>Paint &amp; rubber</h1><a href="./index.html">Catalog overview ↗</a></header>
+<main><section><div id=stage><div id=readout>Preparing preview…</div></div></section><aside>
+<nav><button id=paint class=sel>Paint</button><button id=rubber>Rubber</button></nav>
+<div id=panel>
+<label for=shape>Catalog marking</label><select id=shape></select>
+<div id=options></div>
+<label>Bearing <output id=degrees></output><input id=bearing type=range min=0 max=360 value=0></label>
+<label>Scale <output id=factor></output><input id=scale type=range min=25 max=200 value=100></label>
+<div id=layers></div>
+<hr><label>Paint wear <output id=amount></output><input id=wear type=range min=0 max=100 value=22></label>
+<nav id=ages><button data-age=0>New</button><button data-age=22>Light</button><button data-age=52>Medium</button><button data-age=84>Heavy</button></nav>
+<label>Wheel path offset <output id=offset></output><input type=range min=-220 max=220 value=0 id=lane></label>
+<label><input type=checkbox id=traffic checked> Accelerate wear in two tire paths</label>
+<label>Paint thickness <output id=mm></output><input id=thick type=range min=0 max=7 step=.25 value=3></label>
+<label for=view>Lighting and viewpoint</label><select id=view><option>Plan view</option><option>Low sun</option><option>Driver at night</option></select>
+<label><input type=checkbox checked id=beads> Reflective beads</label><label><input type=checkbox id=wet> Wet pavement</label>
+</div>
+<div id=tires hidden>
+<label for=kind>Trace type</label><select id=kind></select>
+<div id=runway>
+<label for=profile>Airport traffic</label><select id=profile><option value=grassRoots>Small · light aircraft</option><option value=regional>Regional · mixed</option><option value=jet>Commercial jets</option><option value=heavy>Heavy traffic</option></select>
+<label>Runway length in meters <input id=len type=number min=100 max=8000 value=1350></label>
+<label><input type=checkbox id=reverse> Opposite threshold</label>
+<label><input type=checkbox id=crop checked> Focus on touchdown zone</label>
+</div>
+<label>Passes <output id=passes></output><input type=range id=passesN min=1 max=350 value=54></label>
+<label for=condition>Rubber remaining</label><select id=condition><option value=clean>Recently cleaned</option><option value=light>Light</option><option value=used selected>Used</option><option value=builtUp>Built up</option></select>
+</div>
+<div id=extra>Seed <input type=number id=seed value=47><button id=shuffle>Shuffle</button></div>
+<button id=save>Save clean SVG</button><button id=snapshot>Save preview PNG</button>
+<small id=note>SVGs contain clean paths. Lighting and damage are applied at runtime.</small>
+</aside></main><script type=module src="studio.js"></script></html>

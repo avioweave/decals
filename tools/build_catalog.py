@@ -202,24 +202,20 @@ def word_lines(lines, gap=0.0, line_gap=2.0, font=FONT_D, height_ft=LH):
 # ---------------------------------------------------------------- symbols
 
 def isa_symbol():
-    """Wheelchair symbol, 24 x 28 in box, 3 in strokes (SHS 10-22 / MUTCD 2009 Fig. 3B-22 standard size).
-    Our own simplified drawing of the International Symbol of Accessibility, not traced."""
-    i = 1 / 12
-    head = disc(13.5 * i, 25.2 * i, 2.6 * i)
-    torso = stroke([(12.5 * i, 21.5 * i), (11.2 * i, 12.5 * i)], 3)
-    arm = stroke([(12.0 * i, 17.8 * i), (17.5 * i, 17.8 * i)], 3)
-    seat = stroke([(11.2 * i, 12.5 * i), (18.0 * i, 12.5 * i), (20.5 * i, 4.5 * i), (23.5 * i, 4.5 * i)], 3)
-    wheel = ring(9.0 * i, 9.0 * i, 9.0 * i, 6.0 * i).difference(band(9.0 * i, 9.0 * i, 0, 10 * i, 25, 75))
-    g = unary_union([head, torso, arm, seat, wheel])
-    return g.intersection(box(0, 0, 24 * IN, 28 * IN))
+    """Open wheel, uninterrupted spine, angled footrest. Fit the SHS 10-22 envelope."""
+    def line(*points):
+        return stroke([(x/12,y/12) for x,y in points],2.23)
+    figure=unary_union([disc(8.15/12,25.6/12,2.4/12),
+                        line((7.1,25),(8.26,12.6),(16.8,12.6),(20.2,4.45),(24,5.85)),
+                        line((8,16.7),(14.7,16.7)),
+                        band(9/12,9/12,6.5/12,9/12,117,344,55)])
+    return fit(figure,2,28/12,1,14/12)
 
 
 def isa_background():
-    """Blue square with a white border behind the symbol (MUTCD 2009 Fig. 3B-22 option). 5 ft square and 3 in
-    border are our assumption; MUTCD shows the option without fixing the square size."""
-    sq = box(0, 0, 5 * FT, 5 * FT)
-    border = sq.difference(sq.buffer(-3 * IN, join_style="mitre"))
-    return sq.buffer(-3 * IN, join_style="mitre"), border
+    inset=rect(4.5-0.52,4.5-0.52).buffer(.26*FT)
+    outer=inset.buffer(3*IN)
+    return tuple(affinity.translate(g,2.5*FT,2.5*FT) for g in (inset,outer.difference(inset)))
 
 
 def bike_symbol():
@@ -240,46 +236,59 @@ def bike_symbol():
 # ---------------------------------------------------------------- road and airport additions (0.3.0)
 
 def hov_diamond(w_ft=2.5, h_ft=12.0, stroke_in=6.0):
-    """Hollow white diamond, HOV preferential-lane symbol (MUTCD 2009 Section 3D.01 paragraph 02.A: lines formed
-    in a diamond shape, diamond at least 2.5 ft wide and 12 ft long, lines at least 6 in wide)."""
-    outer = P([(0, h_ft / 2), (w_ft / 2, 0), (0, -h_ft / 2), (-w_ft / 2, 0)])
-    inner = affinity.scale(outer, (w_ft - stroke_in / 6) / w_ft, (h_ft - stroke_in / 6) / h_ft, origin=(0, 0))
+    """Offset perpendicular to each side. Independent x/y shrinking tapers the paint."""
+    outer = P([(0, h_ft/2), (w_ft/2, 0), (0, -h_ft/2), (-w_ft/2, 0)])
+    inner = outer.buffer(-stroke_in * IN, join_style="mitre", mitre_limit=20)
+    if inner.is_empty:
+        raise ValueError("Diamond too narrow for this stroke")
     return outer.difference(inner)
 
 
-def route_shield(number, w_ft=5.0, h_ft=20.0, band_frac=13 / 48):
-    """Elongated US-route-shield-style pavement badge used ahead of a guide word sequence (MUTCD 11th Ed. (2023)
-    Section 3B.22 paragraph 03, option: pavement markings simulating Interstate/US/State route shields, elongated
-    for proportioning as a marking). The shield proportions follow FHWA Standard Highway Signs Publication, 2024
-    Edition Release 5 ("2024_SHS_Release_5-Guide_Signs.pdf"), sign designation M1-1 "INTERSTATE ROUTE (1, 2
-    DIGITS)": for every published size (A = 24, 36, 48 in, a square sign for the 1-2 digit version) the dividing
-    line between the upper and lower sections sits distance C = 6.5, 9.75, 13 in down from the top -- a constant
-    C/A = 13/48 (about 27.1%) of the overall height, not the roughly one-third a freehand badge would guess. The
-    border/dividing-line stroke width B is likewise a constant B/A = 1/48 (about 2.1%) of the overall height (B =
-    0.5, 0.75, 1 in). Per that same sheet: "COLORS: LEGEND, BORDER -- WHITE (RETROREFLECTIVE); UPPER SECTION
-    BACKGROUND -- RED (RETROREFLECTIVE); LOWER SECTION BACKGROUND -- BLUE (RETROREFLECTIVE)" -- i.e. red is only
-    the upper ~27% band, with a white border running the entire shield outline plus the white dividing line, and
-    numerals in the blue lower section (not an even red-top-third/blue-bottom-two-thirds split). We reuse both
-    ratios (band height, divider/border width) scaled to our own elongated pavement length; exact overall length
-    (15-20 ft) and lane alignment follow state DOT engineering guidance (e.g. Florida TEM ch. 4.2.3, Texas TMUTCD
-    3B.22), which MUTCD itself leaves to engineering judgment. This is NOT a literal reproduction of M1-1's exact
-    cut-corner keystone spline (the sign's "point of curvature"/corner-radius construction, e.g. G = 15 in of A =
-    24 in in FHWA's own dimension table) -- we approximate the outline with a simple pointed-base pentagon rather
-    than reconstructing the exact curved-corner geometry."""
-    border_w = (1 / 48) * h_ft
-    top = h_ft * (1 - band_frac)
-    outer = P([(-w_ft / 2, h_ft), (w_ft / 2, h_ft), (w_ft / 2, top * 0.55), (0, 0), (-w_ft / 2, top * 0.55)])
-    inner = outer.buffer(-border_w, join_style="mitre")
-    border = outer.difference(inner)
-    divider = P([(-w_ft, top + border_w / 2), (w_ft, top + border_w / 2),
-                 (w_ft, top - border_w / 2), (-w_ft, top - border_w / 2)]).intersection(inner)
-    band = P([(-w_ft, h_ft), (w_ft, h_ft), (w_ft, top), (-w_ft, top)]).intersection(inner).difference(divider)
-    field = inner.difference(band).difference(divider)
-    nums = affinity.scale(word(number, gap=0.0, font=FONT_EMOD), 0.55, 0.55, origin=(0, 0))
-    nb = nums.bounds
-    nums = affinity.translate(nums, -(nb[0] + nb[2]) / 2 * FT, (top + band_frac * h_ft * 0.18) * FT - (nb[1]) * 0.55 * FT)
-    legend_white = unary_union([border, divider, nums])
-    return unary_union([field]), band, legend_white
+def fit(g, w, h, x=0, y=0):
+    """Fit a meter geometry into a centered target given in feet."""
+    a, b, c, d = g.bounds
+    g = affinity.translate(g, -(a+c)/2, -(b+d)/2)
+    return affinity.translate(affinity.scale(g, w*FT/(c-a), h*FT/(d-b), origin=(0, 0)), x*FT, y*FT)
+
+
+def route_shield(number, w_ft=None, h_ft=20.0, band_frac=13/48, interstate=False):
+    """M1-1 inspired. Optional Interstate legend, constant-width divider."""
+    number = str(number)
+    if not number.isdecimal() or not 1 <= len(number) <= 3:
+        raise ValueError("Specify one to three route digits")
+    wide = len(number) == 3
+    half = 15 if wide else 12
+    shoulder = half - (1.55 if wide else 3.25)
+    # Quadratic crown lobes and cubic flanks, normalized on a 24-unit sign.
+    pts = []
+    def curve(*controls):
+        n = len(controls)-1
+        for i in range(32):
+            t = i/32
+            pts.append(tuple(sum(math.comb(n,j)*t**j*(1-t)**(n-j)*p[k]
+                                 for j,p in enumerate(controls)) for k in (0,1)))
+    curve((0,24),(shoulder*.5,21.55),(shoulder,24))
+    # Split the flank at the widest station to retain the rounded upper shoulder.
+    curve((shoulder,24),(half-.46,21.8),(half,18.6),(half,15))
+    curve((half,15),(half,7.8),(half*.61,1.12),(0,0))
+    outer = P(pts + [(0,0)] + [(-x,y) for x,y in reversed(pts[1:])])
+    # Offset AFTER stretching. The horizontal rule and perimeter have equal
+    # physical width even on a highly elongated pavement installation.
+    sx, sy = (w_ft or (6.25 if wide else 5))/(half*2), h_ft/24
+    def stretch(g):
+        return affinity.scale(g, sx, sy, origin=(0,0))
+    outer = stretch(outer)
+    border = 0.052  # 52 mm equal outline and divider on the pavement
+    inner = outer.buffer(-border, join_style="mitre", mitre_limit=10)
+    top = h_ft*(1-band_frac)*FT
+    red = inner.intersection(box(-100,top+border/2,100,100))
+    blue = inner.intersection(box(-100,-100,100,top-border/2))
+    nums = stretch(fit(word(number,font=FONT_EMOD),[0,7,16,24][len(number)],
+                       11.25 if not wide else 9.55,0,11.0 if not wide else 11.84))
+    legends = [outer.difference(unary_union([blue,red])),nums]
+    if interstate:
+        legends.append(stretch(fit(word("INTERSTATE"),15.4,2.64,0,20.46)))
+    return blue,red,unary_union(legends)
 
 
 def yield_line_row(n=4, lane_w_ft=12.0, base_ft=2.0, height_ft=3.0):
@@ -296,36 +305,20 @@ def yield_line_row(n=4, lane_w_ft=12.0, base_ft=2.0, height_ft=3.0):
     return unary_union(parts)
 
 
-def bowed_through_arrow(total=9.5, head=5.0, bow_ft=1.3):
-    """Non-standard variant of the standard through arrow (through_arrow()) with a deliberately bowed/curved
-    shaft: a real painted variant Lewis observed ahead of the Nutley St 'peanut' roundabout entries, used as a
-    traffic-calming/attention cue, not a MUTCD shape (same honesty convention as the Festival of Leaves oak
-    leaf marker in the 0.2.0 batch -- flag non-standard, keep the citation to the ordinary through_arrow it
-    deviates from)."""
-    tip = total
-    shaft_h = tip - head + 0.6
-    n = 10
-    left, right = [], []
-    for i in range(n + 1):
-        t = i / n
-        y = t * shaft_h
-        bow = bow_ft * math.sin(math.pi * t)
-        left.append((-0.5 + bow, y))
-        right.append((0.5 + bow, y))
-    shaft = P(left + list(reversed(right)))
-    headp = P([(0.5 + bow_ft * math.sin(math.pi), shaft_h), (HEAD_W / 2 + bow_ft * math.sin(math.pi), shaft_h),
-               (bow_ft * math.sin(math.pi), tip), (-HEAD_W / 2 + bow_ft * math.sin(math.pi), shaft_h),
-               (-0.5 + bow_ft * math.sin(math.pi), shaft_h)])
-    return unary_union([shaft, headp])
+def bowed_through_arrow(total=12, head=3.75, bow_ft=1.3):
+    """Straight entry, rightward avoidance and centered tangent exit. Feet."""
+    neck = total-head+.4
+    coords = [(0,0),(0,1.25)]
+    for i in range(1,65):
+        t = i/64
+        coords.append((bow_ft*math.sin(math.pi*t)**2, 1.25+t*(neck-2.25)))
+    shaft = stroke(coords+[(0,neck+.38)],12,join="round")
+    return shaft.union(P([(0,total),(-1.5,total-head),(0,neck+.24),(1.5,total-head)]))
 
 
-def bowed_through_left_arrow(total=9.5, head=5.0, bow_ft=1.3):
-    """bowed_through_arrow() plus a standard left-turn branch off the bowed shaft (same non-standard local
-    variant, combined with the through-and-left movement)."""
-    base = bowed_through_arrow(total, head, bow_ft)
-    cy = (total - head + 0.6) * 0.55
-    branch = affinity.translate(turn_branch(0), 0, cy * FT)
-    return unary_union([base, branch])
+def bowed_through_left_arrow(total=12, head=3.75, bow_ft=1.3):
+    return bowed_through_arrow(total,head,bow_ft).union(
+        affinity.translate(turn_branch(4.65),bow_ft*FT,0))
 
 
 def tdzm_bar(bar_len_ft=15.0, bar_w_ft=6.0):
@@ -648,6 +641,7 @@ def colors():
     note = ("Approximate sRGB for display only; the governing chromaticity limits are in 23 CFR 655 Subpart F "
             "(FHWA color specifications for retroreflective sign and pavement marking materials).")
     return {
+        "bike_green": {"srgb": [30,131,83], "note": note},
         "mutcd_white": {"srgb": [236, 236, 230], "note": note},
         "mutcd_yellow": {"srgb": [232, 178, 32], "note": note},
         "mutcd_blue": {"srgb": [20, 82, 160], "note": note},
@@ -686,6 +680,174 @@ def src(doc, where, url, note=None):
     if note:
         d["note"] = note
     return d
+
+
+# Simulation layouts. Dimensions in feet until the final Shapely transform.
+def rect(w, h, x=0, y=0):
+    return box((x-w/2)*FT, (y-h/2)*FT, (x+w/2)*FT, (y+h/2)*FT)
+
+
+def frame(w, h, width=1/3):
+    return rect(w,h).difference(rect(w-2*width,h-2*width))
+
+
+def diagonal_zone(w, h, spacing=2, reverse=False, cross=False):
+    stripes = []
+    d = w+h
+    for i in range(-int(d/spacing), int(d/spacing)+1):
+        x = i*spacing
+        stripes.append(stroke([(x-d,-d),(x+d,d)],4))
+    g = unary_union(stripes).intersection(rect(w,h))
+    if cross:
+        g = g.union(mirror_x(g))
+    return frame(w,h).union(mirror_x(g) if reverse else g)
+
+
+WHITE, YELLOW, RED = "mutcd_white", "mutcd_yellow", "shield_red"
+
+
+def pad_design(hospital=False, square=False, diameter=36, dashed=True, circle=True, heading=0):
+    """Independently paintable layers, clear of the centered H."""
+    d = diameter
+    perimeter = frame(d,d,1) if square else ring(0,0,d/2,d/2-1,128)
+    layers = [(perimeter, WHITE)]
+    if dashed:
+        r = .705*d
+        edge = unary_union([band(0,0,r-1,r,i*15,i*15+7,6) for i in range(24)])
+        if square:
+            bars = unary_union([rect(.125*r,1,(i+.5)*.25*r,r-.5) for i in range(-4,4)])
+            edge = unary_union([affinity.rotate(bars,a,origin=(0,0)) for a in range(0,360,90)])
+        layers.append((edge,WHITE))
+    if circle:
+        layers.append((ring(0,0,.324*d,.29*d,128),"faa_yellow"))
+    if hospital:
+        layers.append((plus_cross(.49*d,.207*d),WHITE))
+    layers.append((heliport_h(.178*d if hospital else .345*d, .112*d if hospital else .215*d,
+                              d*(.35 if hospital else .63)), RED if hospital else WHITE))
+    return [(affinity.rotate(g,-heading,origin=(0,0)),c,"paint") for g,c in layers]
+
+
+def rose_design(points=16, diameter=56, dial=True, split=True, ticks=72, heading=0):
+    """Faceted rose or survey-style bearing dial. North is positive y at 0 degrees."""
+    if points not in (4,8,12,16,24,32) or ticks not in (0,36,72,180,360):
+        raise ValueError("Unsupported point or tick count")
+    groups = {"faa_yellow":[ring(0,0,27.9,27.6,192),ring(0,0,2.1,1.6)],WHITE:[]}
+    for i in range(points):
+        a = 360*i/points
+        primary = i % (points//4) == 0
+        length = 20 if primary else (16 if i%2==0 else 12)
+        width = min(2.2,14/points)*(1 if primary else .8)
+        if dial:
+            blade = rect(.56 if primary else .29,length-2.1,0,(length+2.1)/2)
+            groups["faa_yellow"].append(affinity.rotate(blade,-a,origin=(0,0)))
+        else:
+            for side in (-1,1):
+                half = P([(0,2),(side*width,6),(0,length)])
+                groups[WHITE if split and side==1 else "faa_yellow"].append(
+                    affinity.rotate(half,-a,origin=(0,0)))
+    for i in range(ticks):
+        major = (36*i)%ticks==0
+        tick = rect(.20 if major else .10, 2 if major else .93,0,26.5 if major else 27)
+        groups["faa_yellow"].append(affinity.rotate(tick,-360*i/ticks,origin=(0,0)))
+    count = 12 if dial else 4
+    for i in range(count):
+        a = 360*i/count
+        label = f"{int(a):03d}" if dial else "NESW"[i]
+        groups[WHITE].append(affinity.rotate(fit(word(label),5.3 if dial else 2.1,2.95,0,22.75),
+                                            -a,origin=(0,0)))
+    return [(affinity.rotate(affinity.scale(unary_union(parts),diameter/56,diameter/56,
+             origin=(0,0)),-heading,origin=(0,0)),color,"paint") for color,parts in groups.items()]
+
+
+def extra_items(add):
+    def put(key, layers, category="parking", note="Illustrative local layout, adjustable to site."):
+        add(dict(id=key,name=key.replace("-"," ").capitalize(),category=category,
+                 tags=key.split("-"), approximate=True, variants=[],dims_note=note,
+                 source=src("AvioWeave simulator design",note,"")),layers)
+
+    def single(name, geom, c=WHITE, category="parking"):
+        put(name,[(geom,c,"paint")],category)
+
+    def road(id,g,c=WHITE):
+        single(id,g,c,"marking")
+
+    for key,pts in {"corner-l":[(0,3),(0,0),(3,0)],"corner-l-mirror":[(0,3),(0,0),(-3,0)],
+                    "stall-t":[(-3,0),(3,0)],"stall-plus":[(-3,0),(3,0)]}.items():
+        geom = stroke(pts,4)
+        if "stall" in key:
+            geom = geom.union(stroke([(0,-3),(0,3 if key.endswith("plus") else 0)],4))
+        single("parking-"+key,geom)
+    single("parking-box",frame(9,18))
+    single("parking-open",stroke([(-4.5,-9),(-4.5,9),(4.5,9),(4.5,-9)],4))
+    single("parking-end-corners",unary_union([
+        stroke([(x*4.5,y*6),(x*4.5,y*9),(x*2,y*9)],4) for x in [-1,1] for y in [-1,1]]))
+    for key,w,c,rev,double in [("access-aisle",5,"mutcd_blue",False,False),
+        ("access-aisle-wide",8,WHITE,True,False),("no-parking-yellow",9,YELLOW,False,False),
+        ("no-parking-cross",9,YELLOW,False,True),("fire-lane-hatch",8,RED,True,False)]:
+        single(key,diagonal_zone(w,18,2.7,rev,double),c)
+    put("parking-accessible",[(frame(9,18),"mutcd_blue","paint"),(rect(5,5,0,3),"mutcd_blue","paint"),
+                              (fit(isa_symbol(),3.3,3.85,0,3),WHITE,"paint")])
+    put("fire-lane",[(rect(24,1.3),RED,"paint"),(fit(word("FIRE LANE  NO PARKING"),21,.8),WHITE,"paint")])
+    for key,text in [("no-parking","NO PARKING"),("loading","LOADING"),("van","VAN"),("reserved","RESERVED")]:
+        single("parking-"+key,fit(word(text),7.35,1.46))
+    bolt=P([(.4,2),(-.9,-.15),(-.05,-.15),(-.46,-2),(.99,.27),(.16,.27)])
+    put("parking-ev",[(rect(5,5),"bike_green","paint"),(bolt,WHITE,"paint")])
+    for code in ("495", "66"):
+        put("route-shield-"+code+"-legend",
+            [(g,c,"thermoplastic") for g,c in zip(route_shield(code,h_ft=20 if len(code)==3 else 15,
+                interstate=True),("mutcd_blue",RED,WHITE))],"marking")
+    road("hov-diamond-wide",hov_diamond(3.5,13))
+    road("arrow-roundabout-through",bowed_through_arrow(14,4.3,1.63))
+    road("arrow-roundabout-through-left",bowed_through_left_arrow(14,4.3,1.63))
+    road("arrow-roundabout-through-right",bowed_through_arrow(14,4.3,1.63).union(
+        affinity.translate(mirror_x(turn_branch(2.2)),.25*FT,0)))
+    road("arrow-roundabout-island",bowed_through_left_arrow(14,4.3,1.63).union(
+        affinity.scale(disc(-.48,5.25,.67),1,1.64)))
+    road("arrow-wrong-way",stroke([(0,0),(0,15)],8).union(stroke([(-2,8),(0,15),(2,8)],6)))
+    for hand,sign in (("left",1),("right",-1)):
+        road("arrow-merge-"+hand,affinity.scale(P([(0,0),(1,0),(-1,7),(.32,6.6),(-3.4,12),
+             (-3.35,5.7),(-2,6.3)]),sign,1,origin=(0,0)))
+    road("bike-sharrow",unary_union([fit(bike_symbol(),3.5,5),stroke([(-2,3),(0,4.4),(2,3)],7),
+                                    stroke([(-2,5),(0,6.4),(2,5)],7)]))
+    put("bike-green-panel",[(rect(5,9),"bike_green","paint"),(fit(bike_symbol(),3.7,6),WHITE,"paint")],"marking")
+    road("crosswalk-ladder",unary_union([rect(28,1,0,y) for y in (-5,5)]+
+         [rect(1.8,10,x,0) for x in range(-12,13,4)]))
+    road("rail-crossing-rxr",unary_union([stroke([(-2.1,-8),(2.1,8)],12),stroke([(2.1,-8),(-2.1,8)],12),
+         fit(word("R"),1.6,5.5,-3.18),fit(word("R"),1.6,5.5,3.18)]))
+    road("speed-hump-teeth",unary_union([P([(x-1.2,0),(x+1.2,0),(x,5)]) for x in (-3,0,3)]))
+    road("keep-clear-box",diagonal_zone(18,18,6,cross=True),YELLOW)
+    for text in ("EAST","SCHOOL","SLOW","BUS","YIELD","AHEAD","HOV","MERGE","EXIT","TO"):
+        road("word-"+text.lower(),fit(word(text),min(len(text)*1.8,9),8))
+    for code in ("55","7"):
+        put("route-circle-"+code,[(disc(0,0,2.6,100),WHITE,"paint"),
+            (fit(word(code),min(len(code)*1.65,3.7),2.4),"black","paint")],"marking")
+    for number in ("11","17","50","340","522"):
+        # Independent curved U.S.-route badge. Crown dips, two waists, rolled bottom.
+        path=[]
+        def cubic(a,b,c,d):
+            for i in range(25):
+                t=i/25
+                path.append(tuple((1-t)**3*a[k]+3*(1-t)**2*t*b[k]+3*(1-t)*t*t*c[k]+t**3*d[k]
+                                  for k in range(2)))
+        cubic((0,12),(1,11.25),(2.25,11.1),(3.45,12))
+        cubic((3.45,12),(4,11.25),(4.5,10),(5,9.45))
+        cubic((5,9.45),(3.65,7.9),(5.1,6.92),(5,4.25))
+        cubic((5,4.25),(4.85,.6),(1.2,2),(0,0))
+        wide=len(number)==3
+        silhouette=fit(P(path+[(0,0)]+[(-x,y) for x,y in reversed(path[1:])]),6.25 if wide else 5,12)
+        put("route-us-"+number,[(silhouette,WHITE,"thermoplastic"),
+            (fit(word(number),4.1 if wide else 3.2,5.4,.0,.25),"black","thermoplastic")],"marking")
+    for key,params in {"hospital":dict(hospital=True),"hospital-square":dict(hospital=True,square=True),
+        "rooftop":dict(hospital=True,dashed=False,circle=False),"civil-square":dict(square=True),
+        "civil-ring":dict(dashed=False),"civil-minimal":dict(dashed=False,circle=False)}.items():
+        put("helipad-"+key,pad_design(**params),"airport","Visual preset inspired by FAA AC 150/5390-2D, not a construction drawing.")
+    for n in (4,8,12,16,24,32):
+        put(f"rose-faceted-{n}",rose_design(n,dial=False),"airport")
+    for n in (12,24):
+        put(f"rose-bearing-{n}",rose_design(n),"airport")
+    single("apron-stop-t",rect(10,.5).union(rect(.5,10,0,-5)),"faa_yellow","airport")
+    single("runway-closed-x",unary_union([stroke([(-8,-8),(8,8)],28),stroke([(-8,8),(8,-8)],28)]),YELLOW,"airport")
+    single("runway-displaced-arrow",stroke([(0,0),(0,40)],12).union(stroke([(-5,26),(0,40),(5,26)],12)),WHITE,"airport")
 
 
 def items():
@@ -785,7 +947,7 @@ def items():
     isa = isa_symbol()
     add(dict(id="isa-symbol", name="Accessible parking symbol (ISA)", category="parking", tags=["symbol", "ada"],
              source=src("FHWA MUTCD 2009 Edition + SHS", "Section 3B.20 paragraph 18, Figure 3B-22; SHS page 10-22: "
-                        "symbol 28 x 24 in, 3 in stroke (special size 41 x 36 in, 4 in stroke)", MUTCD09),
+                        "symbol 28 x 24 in, simplified stroke (special size 41 x 36 in, 4 in stroke)", MUTCD09),
              dims_note="Standard size. Simplified wheelchair figure drawn in code.",
              variants=[{"id": "special", "scale": 1.5, "note": "SHS special size, 41 x 36 in"}]),
         [(isa, "mutcd_white", "paint")])
@@ -951,33 +1113,14 @@ def items():
                        "much longer 15 ft dashes.",
              variants=[]),
         [(apron_lead, "faa_yellow", "paint")])
-    D = 30.0  # design helicopter controlling dimension, assumed (typical light single/light twin)
-    tlof = ring(0, 0, D / 2, D / 2 - 1.0)
-    fato_r = 1.5 * D / 2
-    n_fato = 24  # dash + gap arcs around the FATO perimeter (5 ft dash, 5-6 ft gap, cited)
-    dash_deg = 360 / n_fato * (5.0 / (5.0 + 5.5))
-    fato_dashes = [band(0, 0, fato_r - 0.5, fato_r + 0.5, k * 360 / n_fato, k * 360 / n_fato + dash_deg)
-                   for k in range(n_fato)]
-    fato_ring = unary_union(fato_dashes)
-    tdpc = ring(0, 0, D / 4 + 0.75, D / 4 - 0.75)
-    cross = plus_cross(16.0, 3.0)
-    h_letter = heliport_h(5.0, 3.5, 6.0)
-    h_letter = affinity.translate(h_letter, 0, 3.0 * FT)
-    add(dict(id="helipad-standard", name="Helipad marking, FAA standard (TLOF, TDPC, cross and H)",
-             category="airport", tags=["helipad", "heliport", "tlof"],
-             source=src("FAA AC 150/5390-2D Heliport Design (2023) + EB 105A (2024)",
-                        "Section 4.4: TLOF perimeter is a solid white line 12 in wide; FATO perimeter is a dashed "
-                        "white line 12 in wide, 5 ft dashes with 5-6 ft gaps; Touchdown/Positioning Circle (TDPC) "
-                        "is a yellow circle, inner diameter 1/2 D, line width 18 in; Figure 4-3 (HOSPITAL "
-                        "Heliport): TLOF marked with an H in a white cross", AC5390),
-             approximate=True,
-             dims_note="D (design helicopter controlling dimension) assumed 30 ft, a typical light helicopter; "
-                       "FATO diameter 1.5 x D per AC 150/5390-2A's general aviation minimum. Every line width "
-                       "(TLOF 12 in solid, FATO 12 in dashed 5 ft/5-6 ft, TDPC 18 in) is cited; the overall pad "
-                       "size scales with the actual design aircraft at a real site.",
-             variants=[]),
-        [(fato_ring, "mutcd_white", "paint"), (tlof, "mutcd_white", "paint"), (tdpc, "faa_yellow", "paint"),
-         (cross, "mutcd_white", "paint"), (h_letter, "black", "paint")])
+    add(dict(id="helipad-standard", name="Helipad, civil H with perimeter and touchdown circle",
+             category="airport",tags=["helipad","heliport","tlof"],
+             source=src("FAA AC 150/5390-2D", "Chapter 4 marking concepts", AC5390),approximate=True,
+             dims_note="Representative civilian layout, centered H. Use helipad-hospital for a red H on white cross.",
+             variants=[]), pad_design())
+    D = 30.0
+    tlof = ring(0,0,D/2,D/2-1)
+    cross = plus_cross(16,3)
     add(dict(id="helipad-simplified", name="Helipad marking, simplified civilian (circle and cross only)",
              category="airport", tags=["helipad", "heliport", "tlof", "simplified"],
              source=src("Common civilian practice (not an AC 150/5390-2 standard)",
@@ -1083,48 +1226,21 @@ def items():
                         "(I-66/Route 243, Vienna/Tysons, VA)", FDOT_TEM),
              dims_note="8 ft letters, same block alphabet.", variants=[]),
         [(word("WEST"), "mutcd_white", "thermoplastic")])
-    shield_field, shield_band, shield_legend = route_shield("495")
-    add(dict(id="route-shield-495", name="Pavement route shield, '495' (Interstate style)", category="marking",
-             tags=["word", "route-shield", "guide"],
-             source=src("FHWA MUTCD 11th Edition (2023) + FHWA Standard Highway Signs Publication 2024 Ed. "
-                        "Release 5 (sign M1-1 'Interstate Route') + FDOT TEM Sec. 4.2.3 / Texas TMUTCD Sec. 3B.22",
-                        "MUTCD 3B.22 paragraph 03 (option): pavement markings simulating Interstate/US/State route "
-                        "shields, elongated for proportioning, may guide road users to destinations; state manuals "
-                        "fix the painted length (15-20 ft), preformed thermoplastic, centered in the lane, "
-                        "followed downstream by TO/direction/ONLY word markings -- e.g. 'TO 495 NORTH ONLY' as 3 "
-                        "separate pavement markings (shield, then NORTH, then ONLY) along one lane. Shield "
-                        "proportions and colors are the published M1-1 dimension table and color callout, not a "
-                        "freehand badge -- see route_shield() docstring and docs/SOURCES.md", SHS_M11),
-             approximate=True,
-             dims_note="20 ft long (limited-access value) assumed; the shield outline's overall flat-top, "
-                       "pointed-base proportions follow M1-1's own A/C ratio (dividing line at 13/48 of the "
-                       "overall height, not an even one-third) and its white border/dividing-line width follows "
-                       "M1-1's B/A ratio (1/48 of the overall height); the exact cut-corner keystone spline is "
-                       "still our own simplified pentagon approximation, not traced from the sign artwork. Route "
-                       "number is parametric in code (route_shield(number)); only '495' is baked as a catalog "
-                       "item here, matching Lewis's 'TO 495 NORTH/SOUTH ONLY' observation.",
-             variants=[]),
-        [(shield_field, "mutcd_blue", "thermoplastic"), (shield_band, "shield_red", "thermoplastic"),
-         (shield_legend, "mutcd_white", "thermoplastic")])
-    shield66_field, shield66_band, shield66_legend = route_shield("66", h_ft=15.0)
-    add(dict(id="route-shield-66", name="Pavement route shield, '66' (Interstate style)", category="marking",
-             tags=["word", "route-shield", "guide"],
-             source=src("FHWA MUTCD 11th Edition (2023) + FHWA Standard Highway Signs Publication 2024 Ed. "
-                        "Release 5 (sign M1-1 'Interstate Route') + FDOT TEM Sec. 4.2.3 / Texas TMUTCD Sec. 3B.22",
-                        "Same basis as route-shield-495, 15 ft arterial/collector length; part of the '66 WEST "
-                        "ONLY' 3-marking sequence (shield, WEST, ONLY) Lewis observed approaching the Nutley St "
-                        "'peanut' interchange", SHS_M11),
-             approximate=True, dims_note="15 ft long (arterial/collector value, shorter than the 20 ft "
-                                        "limited-access route-shield-495); same M1-1 band-height/border-width "
-                                        "ratios as route-shield-495.", variants=[]),
-        [(shield66_field, "mutcd_blue", "thermoplastic"), (shield66_band, "shield_red", "thermoplastic"),
-         (shield66_legend, "mutcd_white", "thermoplastic")])
+    for number in ("495", "66", "81", "95", "64", "270", "395", "295", "75"):
+        length = 20 if len(number)==3 else 15
+        add(dict(id="route-shield-"+number, name="Interstate "+number+" pavement shield",
+                 category="marking", tags=["route-shield","guide","interstate"],
+                 source=src("FHWA Standard Highway Signs 2024, Release 5", "M1-1 sheets 1 and 2",SHS_M11),
+                 approximate=True, dims_note="Curved M1-1 interpretation stretched for pavement. "
+                 "The FHWA alphabet is fitted in the unstretched sign plane.", variants=[]),
+            [(g,c,"thermoplastic") for g,c in zip(route_shield(number,h_ft=length),
+             ("mutcd_blue","shield_red","mutcd_white"))])
     add(dict(id="hov-diamond", name="HOV lane diamond symbol", category="marking", tags=["hov", "symbol", "diamond"],
              source=src("FHWA MUTCD 2009 Edition", "Section 3D.01 paragraph 02.A: the preferential lane-use "
                         "marking for HOV lanes shall consist of white lines formed in a diamond shape symbol (or "
                         "the word message HOV); diamond at least 2.5 ft wide and 12 ft long, lines at least 6 in "
                         "wide", MUTCD09D),
-             dims_note="2.5 x 12 ft outline diamond, 6 in lines (both minimums cited); drawn hollow (lines forming "
+             dims_note="2.5 x 12 ft outline diamond, 6 in constant normal offset; drawn hollow (lines forming "
                        "the diamond), matching the standard appearance, not a filled diamond.", variants=[]),
         [(hov_diamond(), "mutcd_white", "thermoplastic")])
     add(dict(id="lane-restriction-arrow-only-combo", name="Lane-restriction combo: arrow + ONLY (documentation)",
@@ -1157,7 +1273,7 @@ def items():
                         "entry; not a MUTCD-standard arrow shape -- same non-standard-but-real disclosure as the "
                         "Festival of Leaves oak leaf marker (0.2.0 batch)", ""),
              approximate=True,
-             dims_note="Same 9.5 ft length and head as arrow-through, with the 12 in shaft bowed about 1.3 ft off "
+             dims_note="12 ft local curved stem, with a straight entry and 1.3 ft offset from "
                        "centerline at mid-length, straightening back out under the arrowhead.", variants=[]),
         [(bowed_through_arrow(), "mutcd_white", "paint")])
     add(dict(id="arrow-through-left-bowed-local", name="Lane-use arrow, through+left (bowed stalk, local variant)",
@@ -1303,6 +1419,7 @@ def items():
                         "marker near the road center line opposite a hydrant; not a MUTCD standard", ""),
              approximate=True, dims_note="Approximate: 4 in square, about 0.7 in tall; drawn flat.", variants=[]),
         [(box(-2 * IN, -2 * IN, 2 * IN, 2 * IN), "mutcd_blue", "raised_marker")])
+    extra_items(add)
     return out
 
 

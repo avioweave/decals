@@ -1,3 +1,4 @@
+import { paintGeometry } from './edges.js';
 // Catalog shapes -> flat three.js geometry, and the instanced decal layer.
 import * as THREE from 'three';
 import { parsePath, ringArea } from './catalog.js';
@@ -16,7 +17,8 @@ function pointInRing(p, r) {
 
 /** Rings (CCW outers, CW holes) -> THREE.Shape list with holes attached to their containing outer. */
 export function ringsToShapes(rings) {
-  const outers = rings.filter((r) => ringArea(r) > 0);
+  // Use the smallest enclosing shell, so counters inside shield digits survive.
+  const outers = rings.filter((r) => ringArea(r) > 0).sort((a, b) => ringArea(a) - ringArea(b));
   const holes = rings.filter((r) => ringArea(r) <= 0);
   const shapes = outers.map((r) => new THREE.Shape(r.map(([x, y]) => new THREE.Vector2(x, y))));
   for (const h of holes) {
@@ -85,9 +87,10 @@ export function refMatrix(item, ref, heightAt, lift = 0.02, out = new THREE.Matr
 export function createDecalLayer(catalog, refs, opts = {}) {
   const mats = opts.materials || new MaterialLibrary(catalog, opts.materialOptions);
   const heightAt = opts.heightAt || null;
-  const lift = opts.lift ?? 0.02;
+  const lift = opts.lift ?? 0.0005;
   const groups = new Map();      // matKey -> {material, color, parts: [{geom, matrix}]}
   let skipped = 0, instances = 0;
+  const raised = new Map();
   for (const ref of refs) {
     const item = catalog.byId.get(ref.catalog_id);
     if (!item) { skipped++; continue; }
@@ -98,8 +101,15 @@ export function createDecalLayer(catalog, refs, opts = {}) {
       const k = mats.key(L.material, color);
       if (!groups.has(k)) groups.set(k, { material: L.material, color, parts: [] });
       // later layers sit a hair higher so stacked layers (blue square, white symbol) never z-fight
-      const mm = i ? m.clone().multiply(_m.makeTranslation(0, 0.004 * i, 0)) : m;
-      groups.get(k).parts.push({ geom: layerGeometry(item, i), matrix: mm });
+      const mm = i ? m.clone().multiply(_m.makeTranslation(0, 0.00032 * i, 0)) : m;
+      let geom = layerGeometry(item, i);
+      const preset=catalog.materials[L.material];
+      if (mats.edges && preset.kind === 'paint') {
+        if (!raised.has(L)) raised.set(L,paintGeometry(geom,L,mats.edges,
+          Math.max(0,opts.thicknessMM ?? preset.thickness_mm ?? 1.2)/1000));
+        geom=raised.get(L);
+      }
+      groups.get(k).parts.push({ geom, matrix: mm });
     });
     instances++;
   }

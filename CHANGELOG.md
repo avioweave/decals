@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Expanded road, parking and airfield catalog with standalone SVGs and custom design tools.
+- Added raised paint, wheel-path erosion, spotlight retroreflection and seeded rubber deposition.
+- Added Paint Studio and offline export. Civil helipads use a white H. Hospital pads use a red H on a white cross.
+
+
 ## 0.4.0
 
 Real FHWA Standard Alphabet font + parametric compass rose generator:
