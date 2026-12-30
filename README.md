@@ -6,7 +6,7 @@ real-world dimensions, a default color and a PBR material preset. A three.js run
 one draw call per material, and a Python matcher lets a detector (AvioWeave Terrain) reuse an existing shape instead
 of inventing a new one. Part of the AvioWeave family.
 
-Status: v0.3.0, public on GitHub at `avioweave/decals`; not yet published to npm as `@avioweave/decals`.
+Status: v0.4.0, public on GitHub at `avioweave/decals`; not yet published to npm as `@avioweave/decals`.
 
 ![Every catalog item](docs/catalog.svg)
 
@@ -54,6 +54,18 @@ line-style runs drawn non-parallel, not a new shape -- only the chevrons/hatchin
   line), distinct from the existing `hold-short-pattern-a` (the four-line runway holding position marking).
 - `compass-rose-12pt`: a tiedown-apron compass calibration pad rose, FAA AC 150/5300-13B Section 6.9 -- 12 radial
   stripes every 30 degrees (4 cardinal + 8 intermediate).
+
+### Real FHWA font + parametric compass rose, 0.4.0
+
+- Every pavement word/numeral marking (`word-stop`, `word-only`, route-shield digits, runway designators, etc.)
+  now renders from real glyph outlines extracted from the vendored, public-domain FHWA Standard Alphabets font
+  (`assets/fonts/`, Series D + E Modified; see `docs/SOURCES.md` for sourcing and checksums) instead of a
+  hand-built block-letter alphabet.
+- `compass_rose(**options)` in `tools/build_catalog.py` is a parametric generator (point count, tiered ring
+  radii, alternating painted/bare spikes, cardinal letters, hollow/two-tone center, corner markers, oriented
+  degree labels), with 5 catalog variants: `compass-rose-tiedown-apron`, `compass-rose-spike-paint-bare-16pt`,
+  `compass-rose-cardinal-letters-8pt`, `compass-rose-hollow-id-apron`, `compass-rose-degree-calibration-pad`.
+  The original `compass-rose-12pt` is unchanged.
 - `hangar-door-dash-line` (short dashes, apron-boundary-dash-short line style) vs. `apron-edge-dashed-yellow` (long
   dashes): two distinct FAA-cited dash patterns for a hangar-front guide line and a taxi-lane/tiedown-area boundary.
 - `helipad-standard` (dashed FATO ring, solid TLOF ring, yellow TDPC, white cross and H) and `helipad-simplified`

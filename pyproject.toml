@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "avioweave-decals"
-version = "0.3.0"
+version = "0.4.0"
 description = "Catalog of reusable ground details (markings, tiedowns, utility covers) and a shape matcher."
 readme = "README.md"
 license = "MIT"
@@ -14,7 +14,7 @@ requires-python = ">=3.11"
 dependencies = ["numpy", "pillow", "scipy"]
 
 [project.optional-dependencies]
-build = ["shapely"]
+build = ["shapely", "fonttools"]
 
 [tool.setuptools]
 packages = ["avioweave_decals"]

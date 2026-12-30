@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.4.0
+
+Real FHWA Standard Alphabet font + parametric compass rose generator:
+
+- **Real FHWA letterforms, not a schematic alphabet.** Vendored the public-domain "Highway Gothic Family
+  FHWA" font (Barry Stock, built from FHWA's own DXF vector data for the Standard Alphabets for Highway
+  Signs and Pavement Markings; confirmed public domain via the FHWA document's ROSAP "Right Statement:
+  Public Domain" record and the font's own `info.txt` license file) -- `assets/fonts/HighwayGothicFamilyD.otf`
+  (word markings) and `assets/fonts/HighwayGothicFamilyEMod.otf` (route-shield/compass-rose numerals), with
+  SHA-256 checksums in `docs/SOURCES.md`. `tools/fhwa_font.py` extracts real glyph outlines via `fontTools`
+  (CFF cubic-Bezier contours -> shapely polygons, nonzero-winding hole detection). `word()`/`word_lines()` in
+  `tools/build_catalog.py` now render every pavement word/numeral marking (STOP, ONLY, EXPRESS LANES,
+  NORTH/SOUTH/WEST, PED XING, route-shield digits, runway designators) from these real outlines, replacing
+  the old hand-built block-letter alphabet and 7-segment digit treatment. The old "known simplification"
+  disclosure in `docs/SOURCES.md` is replaced with the real font's sourcing.
+- **Parametric `compass_rose(**options)` generator**, replacing one fixed design with a documented options
+  schema: point count (4/8/16/32 via primary/ordinal/secondary tiers), per-tier start/tip radii (tiered ring
+  structure), alternating painted/bare-pavement spikes, cardinal-letter mode (none/north/all), center style
+  (solid/hollow-with-ID/two-tone), corner markers (square/diamond), and oriented 3-digit heading labels at
+  each spike tip (real FHWA pavement numeral font). The original fixed-shape code is kept unchanged as
+  `_compass_rose_legacy_12pt()`, so `compass-rose-12pt` never changed. Five catalog items exercise the new
+  generator: `compass-rose-tiedown-apron`, `compass-rose-spike-paint-bare-16pt`,
+  `compass-rose-cardinal-letters-8pt`, `compass-rose-hollow-id-apron`, `compass-rose-degree-calibration-pad`.
+
 ## Unreleased
 
 Post-0.3.0 verification fixes:

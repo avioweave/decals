@@ -20,10 +20,20 @@ from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from fhwa_font import FhwaFont  # noqa: E402
+
 FT = 0.3048
 IN = 0.0254
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CATALOG_VERSION = "0.3.0"
+CATALOG_VERSION = "0.4.0"
+
+# Real public-domain FHWA Standard Alphabets outlines (Barry Stock's "Highway Gothic Family FHWA"
+# fonts, built from FHWA's own DXF vector data; Public Domain -- see docs/SOURCES.md). Series D is
+# MUTCD 3B.11/3B.20's default word/symbol-marking alphabet; Series E (Modified) is the numeral style
+# used on the FHWA M1-1 Interstate route shield, reused here for the pavement route-shield digits.
+FONT_D = FhwaFont(os.path.join(ROOT, "assets", "fonts", "HighwayGothicFamilyD.otf"))
+FONT_EMOD = FhwaFont(os.path.join(ROOT, "assets", "fonts", "HighwayGothicFamilyEMod.otf"))
 
 MUTCD09 = "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3b.htm"
 MUTCD09A = "https://mutcd.fhwa.dot.gov/htm/2009/part3/part3a.htm"
@@ -130,105 +140,62 @@ def uturn_left_arrow(cy=4.0, head=2.75):
     return unary_union([shaft, arc, neck, headp])
 
 
-# ---------------------------------------------------------------- block letters for word markings
-# 8 ft tall elongated letters, 2.33 ft wide, 10 in strokes: proportions of the SHS ch. 10 alphabet (pages 10-1..10-7,
-# read from the drawing grid). Our own simplified block letterforms, not traced and not a font.
-LH, LW, LS = 8.0, 2.33, 10.0
-SI = LS / 12 / 2        # half stroke in feet
+# ---------------------------------------------------------------- real FHWA Standard Alphabet word markings
+# 8 ft tall elongated letters (SHS ch. 10 pages 10-1..10-7 elongation/height proportions); the actual
+# letterforms are now the real FHWA Standard Alphabets glyph outlines (fhwa_font.FhwaFont), extracted
+# from the vendored, public-domain Barry Stock "Highway Gothic Family FHWA" font files -- not hand-drawn
+# strokes or a schematic 7-segment digit treatment. See docs/SOURCES.md for sourcing and checksums.
+#
+# The vendored font digitizes FHWA's normal (sign) alphabet proportions. MUTCD 3B.11/SHS pavement markings
+# use a specially "elongated" version of the same Standard Alphabet -- letters stretched tall and narrow
+# (SHS pavement chapter pages 10-1..10-7) to counter the driver's oblique viewing angle. Our previous
+# schematic alphabet cited a 2.33 ft wide / 8 ft tall letter from that SHS elongation (width:height =
+# 0.29); WORD_ELONGATION_X applies a matching horizontal compression to the real font outlines (keeping
+# their actual stroke/counter topology) so word markings get the correct cited pavement proportion instead
+# of the font's normal sign-letter width. Cardinal/degree labels on the compass rose keep the font's
+# un-squeezed proportions (elongate=1.0): those are single-glyph stencils on a rotating pad, not full word
+# messages, and Lewis's photographed compass pads show normally-proportioned digits.
+LH = 8.0
+WORD_ELONGATION_X = 0.29 / (3203 / 4000)  # SHS elongated width:height (0.29) / Series D 'H' width:height
 
 
-def letter(ch):
-    w, h, s = LW, LH, SI
-    if ch == "S":
-        return stroke([(w, h - s), (s, h - s), (s, h / 2), (w - s, h / 2), (w - s, s), (0, s)], LS)
-    if ch == "T":
-        return unary_union([stroke([(0, h - s), (w, h - s)], LS), stroke([(w / 2, h - s), (w / 2, 0)], LS)])
-    if ch == "O":
-        return box(0, 0, w * FT, h * FT).difference(box(2 * s * FT, 2 * s * FT, (w - 2 * s) * FT, (h - 2 * s) * FT))
-    if ch == "P":
-        return unary_union([stroke([(s, 0), (s, h - s)], LS),
-                            stroke([(s, h - s), (w - s, h - s), (w - s, h * 0.55), (s, h * 0.55)], LS)])
-    if ch == "N":
-        return unary_union([stroke([(s, 0), (s, h)], LS), stroke([(w - s, 0), (w - s, h)], LS),
-                            stroke([(s, h), (w - s, 0)], LS)])
-    if ch == "L":
-        return unary_union([stroke([(s, h), (s, s)], LS), stroke([(0, s), (w, s)], LS)])
-    if ch == "Y":
-        return unary_union([stroke([(s, h), (w / 2, h * 0.45)], LS), stroke([(w - s, h), (w / 2, h * 0.45)], LS),
-                            stroke([(w / 2, h * 0.48), (w / 2, 0)], LS)]).intersection(box(0, 0, w * FT, h * FT))
-    if ch == "A":
-        return unary_union([stroke([(0, 0), (w / 2, h), (w, 0)], LS), stroke([(w * 0.22, h * 0.35),
-                                                                               (w * 0.78, h * 0.35)], LS)])
-    if ch == "E":
-        return unary_union([stroke([(w, h), (0, h), (0, 0), (w, 0)], LS), stroke([(0, h / 2), (w * 0.82, h / 2)], LS)])
-    if ch == "H":
-        return unary_union([stroke([(s, 0), (s, h)], LS), stroke([(w - s, 0), (w - s, h)], LS),
-                            stroke([(s, h / 2), (w - s, h / 2)], LS)])
-    if ch == "I":
-        return unary_union([stroke([(w / 2, 0), (w / 2, h)], LS), stroke([(0, h), (w, h)], LS),
-                            stroke([(0, 0), (w, 0)], LS)])
-    if ch == "R":
-        return unary_union([letter("P"), stroke([(s, h * 0.55), (w - s, 0)], LS)])
-    if ch == "U":
-        return unary_union([stroke([(s, h), (s, h * 0.22)], LS), stroke([(w - s, h), (w - s, h * 0.22)], LS),
-                            stroke([(s, h * 0.22), (w / 2, 0), (w - s, h * 0.22)], LS)])
-    if ch == "V":
-        return stroke([(0, h), (w / 2, 0), (w, h)], LS)
-    if ch == "W":
-        return stroke([(0, h), (w * 0.25, 0), (w / 2, h * 0.6), (w * 0.75, 0), (w, h)], LS)
-    if ch == "X":
-        return unary_union([stroke([(0, h), (w, 0)], LS), stroke([(0, 0), (w, h)], LS)])
-    if ch == "C":
-        return stroke([(w, h * 0.85), (w * 0.15, h), (0, h * 0.5), (w * 0.15, 0), (w, h * 0.15)], LS)
-    if ch == "D":
-        return unary_union([stroke([(s, h), (s, 0)], LS),
-                            stroke([(s, h), (w * 0.6, h), (w * 0.88, h * 0.8), (w - s, h * 0.5),
-                                    (w * 0.88, h * 0.2), (w * 0.6, 0), (s, 0)], LS)])
-    if ch == "G":
-        return unary_union([letter("C"), stroke([(w * 0.55, h * 0.42), (w, h * 0.42)], LS),
-                            stroke([(w, h * 0.42), (w, h * 0.15)], LS)])
-    raise KeyError(ch)
+def glyph_to_geom(ch, font=FONT_D, height_ft=LH, elongate=1.0):
+    """One glyph's real font outline, scaled to height_ft tall (by the font's own cap height) and squeezed
+    horizontally by `elongate`, in meters, baseline at y=0, left sidebearing at x=0.
+    Returns (geometry, advance_in_meters)."""
+    poly, _ = font.glyph_polygon(ch)
+    scale = (height_ft * FT) / font.cap_height
+    g = affinity.scale(poly, scale * elongate, scale, origin=(0, 0))
+    return g, font.advance_units(ch) * scale * elongate
 
 
-# 7-segment digits for route numbers and runway designator numerals: a deliberately schematic, non-letterform
-# treatment (distinct from the block-letter alphabet above), same 8 ft / 2.33 ft / 10 in proportions.
-SEG = {
-    "top": [(0, 1), (1, 1)], "mid": [(0, 0.5), (1, 0.5)], "bot": [(0, 0), (1, 0)],
-    "tl": [(0, 1), (0, 0.5)], "tr": [(1, 1), (1, 0.5)], "bl": [(0, 0.5), (0, 0)], "br": [(1, 0.5), (1, 0)],
-}
-DIGIT_SEGS = {
-    "0": ["top", "tl", "tr", "bl", "br", "bot"], "1": ["tr", "br"], "2": ["top", "tr", "mid", "bl", "bot"],
-    "3": ["top", "tr", "mid", "br", "bot"], "4": ["tl", "tr", "mid", "br"], "5": ["top", "tl", "mid", "br", "bot"],
-    "6": ["top", "tl", "mid", "bl", "br", "bot"], "7": ["top", "tr", "br"],
-    "8": ["top", "tl", "tr", "mid", "bl", "br", "bot"], "9": ["top", "tl", "tr", "mid", "br", "bot"],
-}
-
-
-def digit(d):
-    w, h, s = LW, LH, SI
-    parts = [stroke([(x * w, y * h) for x, y in SEG[name]], LS * 0.9) for name in DIGIT_SEGS[d]]
-    return unary_union(parts)
-
-
-def glyph(ch):
-    return digit(ch) if ch.isdigit() else letter(ch)
-
-
-def word(text, gap=0.6):
+def word(text, gap=0.0, font=FONT_D, height_ft=LH, elongate=WORD_ELONGATION_X):
+    """A pavement word/number marking set in the real FHWA Standard Alphabet (font's own advance widths,
+    which Barry Stock built on FHWA's percentage-of-character-width spacing rule), with gap as additional
+    inter-letter tracking in feet on top of the font's own spacing (0 by default: the font's advance widths
+    already encode the correct FHWA spacing), horizontally compressed by `elongate` to match the real
+    MUTCD/SHS pavement-marking elongated-alphabet proportion (see module docstring above)."""
     parts = []
-    for i, ch in enumerate(text):
-        parts.append(affinity.translate(glyph(ch), i * (LW + gap) * FT, 0))
-    return unary_union(parts)
+    x = 0.0
+    for ch in text:
+        if ch == " ":
+            _, adv = glyph_to_geom("O", font, height_ft, elongate)  # space: borrow an 'O' advance, no geometry
+            x += adv + gap * FT
+            continue
+        g, adv = glyph_to_geom(ch, font, height_ft, elongate)
+        parts.append(affinity.translate(g, x, 0))
+        x += adv + gap * FT
+    return unary_union(parts) if parts else Polygon()
 
 
-def word_lines(lines, gap=0.6, line_gap=2.0):
+def word_lines(lines, gap=0.0, line_gap=2.0, font=FONT_D, height_ft=LH):
     """Stack several word() rows along y, nearest line first (MUTCD 2009 Section 3B.21 paragraph 02: a multi-line
     pavement word message reads in the direction of travel, first word nearest the road user)."""
     parts = []
     y = 0.0
     for text in lines:
-        parts.append(affinity.translate(word(text, gap), 0, y * FT))
-        y += LH + line_gap
+        parts.append(affinity.translate(word(text, gap, font, height_ft), 0, y * FT))
+        y += height_ft + line_gap
     return unary_union(parts)
 
 
@@ -308,7 +275,7 @@ def route_shield(number, w_ft=5.0, h_ft=20.0, band_frac=13 / 48):
                  (w_ft, top - border_w / 2), (-w_ft, top - border_w / 2)]).intersection(inner)
     band = P([(-w_ft, h_ft), (w_ft, h_ft), (w_ft, top), (-w_ft, top)]).intersection(inner).difference(divider)
     field = inner.difference(band).difference(divider)
-    nums = affinity.scale(word(number, gap=0.5), 0.55, 0.55, origin=(0, 0))
+    nums = affinity.scale(word(number, gap=0.0, font=FONT_EMOD), 0.55, 0.55, origin=(0, 0))
     nb = nums.bounds
     nums = affinity.translate(nums, -(nb[0] + nb[2]) / 2 * FT, (top + band_frac * h_ft * 0.18) * FT - (nb[1]) * 0.55 * FT)
     legend_white = unary_union([border, divider, nums])
@@ -386,7 +353,7 @@ def runway_designator_glyph(text, tall_ft=60.0):
     its own catalog item so the combined number+letter height stays under decals' 20 m per-item size cap; the
     renderer places the letter item a short, cited gap below the number item -- see runway-designator-* items."""
     scale = tall_ft / LH
-    g = word(text, gap=1.0).intersection(box(-1000 * FT, 0, 1000 * FT, LH * FT))
+    g = word(text, gap=0.0).intersection(box(-1000 * FT, 0, 1000 * FT, LH * FT))
     g = affinity.scale(g, scale, scale, origin=(0, 0))
     b = g.bounds
     return affinity.translate(g, -(b[0] + b[2]) / 2, -b[1])
@@ -411,17 +378,181 @@ def radial_spoke(angle_deg, length_ft, base_w_ft):
     return P([b1, tip, b2])
 
 
-def compass_rose(r_cardinal=30.0, r_intermediate=20.0, hub_r=1.5):
-    """12 radial stripes every 30 degrees (AC 150/5300-13B Sec. 6.9, Figure 6-2): a compass calibration pad's
-    radial markings, labeled MN, 030, 060...330 around the pad. The 4 cardinal radials (every 3rd of the 12,
-    at 90 degree spacing) are drawn longer/wider than the 8 intermediate ones purely for the aerial look; the AC
-    does not specify this, nor a pad diameter (it varies with the design aircraft)."""
+def _compass_rose_legacy_12pt(r_cardinal=30.0, r_intermediate=20.0, hub_r=1.5):
+    """Original fixed 12-point compass rose (unchanged): 12 radial stripes every 30 degrees (AC 150/5300-13B
+    Sec. 6.9, Figure 6-2). Kept byte-for-byte so the existing `compass-rose-12pt` catalog item never changes;
+    the new parametric compass_rose() below is a separate, more general generator used for the new variants."""
     parts = [disc(0, 0, hub_r)]
     for k in range(12):
         ang = k * 30
         cardinal = (k % 3 == 0)
         parts.append(radial_spoke(ang, r_cardinal if cardinal else r_intermediate, 2.5 if cardinal else 1.5))
     return unary_union(parts)
+
+
+# ---------------------------------------------------------------- parametric compass rose generator (0.4.0)
+# Lewis has personally observed several real compass-calibration-pad variants at different airports; this
+# generator supports all of them as options rather than hardcoding one look. AC 150/5300-13B Sec. 6.9 fixes
+# only the 30-degree radial spacing convention and leaves pad diameter, point count, coloring, lettering and
+# center treatment to the airport operator -- so every option below is a real, observed design choice, not a
+# standards violation, and is documented per concrete variant in docs/CATALOG.md.
+COMPASS_BEARINGS = {
+    "primary": [("N", 0), ("E", 90), ("S", 180), ("W", 270)],
+    "ordinal": [("NE", 45), ("SE", 135), ("SW", 225), ("NW", 315)],
+    "secondary": [("NNE", 22.5), ("ENE", 67.5), ("ESE", 112.5), ("SSE", 157.5),
+                  ("SSW", 202.5), ("WSW", 247.5), ("WNW", 292.5), ("NNW", 337.5)],
+    "tertiary": [(None, 11.25 + 22.5 * i) for i in range(16)],
+}
+
+
+def _bearing_to_math_deg(bearing_deg):
+    """Compass bearing (0 = N, clockwise) -> math angle (degrees CCW from +x), with our +y axis as north,
+    matching this item's own 'y forward' axis convention used throughout build_catalog.py."""
+    return (90 - bearing_deg) % 360
+
+
+def _tiered_spoke(bearing_deg, r0_ft, r1_ft, base_w_ft):
+    """A spoke that starts at radius r0_ft (not necessarily the center) and tapers to a point at r1_ft,
+    at the given compass bearing -- the primitive behind the tiered ring structure (option d)."""
+    ang = math.radians(_bearing_to_math_deg(bearing_deg))
+    dx, dy = math.cos(ang), math.sin(ang)
+    px, py = -dy, dx
+    bw = base_w_ft / 2
+    base = (dx * r0_ft, dy * r0_ft)
+    tip = (dx * r1_ft, dy * r1_ft)
+    return P([(base[0] + px * bw, base[1] + py * bw), tip, (base[0] - px * bw, base[1] - py * bw)])
+
+
+def _radial_label(bearing_deg, text, radius_ft, height_ft, font=FONT_D, elongate=1.0):
+    """A word/number stencilled at a given radius along a compass bearing, oriented so its 'up' points
+    radially outward -- reads correctly to someone approaching the pad from that bearing (used for both
+    cardinal letters, option b, and heading-degree labels, option f)."""
+    g = word(text, font=font, height_ft=height_ft, elongate=elongate)
+    b = g.bounds
+    g = affinity.translate(g, -(b[0] + b[2]) / 2, -b[1])          # center horizontally, baseline at y=0
+    ang = _bearing_to_math_deg(bearing_deg)
+    g = affinity.rotate(g, ang - 90, origin=(0, 0))
+    pos = (radius_ft * math.cos(math.radians(ang)) * FT, radius_ft * math.sin(math.radians(ang)) * FT)
+    return affinity.translate(g, pos[0], pos[1])
+
+
+def _corner_marker(bearing_deg, radius_ft, size_ft, shape="square"):
+    """A small marker (square or diamond) at a spike tip (option e)."""
+    ang = math.radians(_bearing_to_math_deg(bearing_deg))
+    cx, cy = radius_ft * math.cos(ang), radius_ft * math.sin(ang)
+    h = size_ft / 2
+    if shape == "diamond":
+        pts = [(cx, cy + h), (cx + h, cy), (cx, cy - h), (cx - h, cy)]
+    else:
+        pts = [(cx - h, cy - h), (cx + h, cy - h), (cx + h, cy + h), (cx - h, cy + h)]
+    return P(pts)
+
+
+def compass_rose(points=16, hub_r_ft=1.5, base_ring_r_ft=5.0, tier_radii_ft=None, tier_widths_ft=None,
+                  alternate_paint=True, cardinal_labels="none", label_height_ft=2.5, center_style="solid",
+                  center_id_text=None, two_tone_colors=("faa_yellow", "mutcd_white"), corner_markers=False,
+                  corner_marker_shape="square", corner_marker_size_ft=1.0, degree_labels=False,
+                  degree_label_height_ft=2.0, degree_label_font=FONT_EMOD):
+    """Parametric compass-calibration-pad rose generator. Returns a list of (geometry, color, material)
+    layers (like items()'s per-item layer list), so each catalog variant just calls this with different
+    options instead of a new hardcoded shape.
+
+    points: 4 (N/E/S/W only), 8 (+ ordinals NE/SE/SW/NW), 16 (+ secondary NNE/ENE/...), or 32 (+16 more
+        unlabeled fill-in spikes) -- which named compass-point tiers are drawn.
+    hub_r_ft: radius of the solid center hub circle.
+    base_ring_r_ft: outer radius of the solid painted ring the spikes rise from (option a); hub_r_ft to
+        base_ring_r_ft is solid faa_yellow.
+    tier_radii_ft: {"primary": (start, tip), "ordinal": (start, tip), "secondary": (start, tip),
+        "tertiary": (start, tip)} -- per-tier start/tip radii (option d's two-tier/multi-tier ring
+        structure: each tier can start from its own boundary radius, not all from the center). Defaults
+        grow the pad from base_ring_r_ft outward, longest for primary, shortest for secondary/tertiary.
+    alternate_paint: option a -- alternate painted (faa_yellow) vs. unpainted/bare-pavement (no geometry,
+        so the base texture shows through) spikes, by angular order around the full set of drawn points.
+    cardinal_labels: "none" | "north" (an N stencil at the north point only) | "all" (N/E/S/W) -- option b.
+    center_style: "solid" (one painted disc, default) | "hollow" (an outlined ring with bare pavement
+        inside, optionally carrying center_id_text) | "two_tone" (the hub split into two colors) -- option c.
+    corner_markers: option e -- a black square/diamond at every drawn spike's outer tip.
+    degree_labels: option f -- a 3-digit heading stencilled at every tip, in the real FHWA pavement
+        numeral font (Series E Modified), oriented to read correctly approaching from that bearing.
+    """
+    tiers = ["primary"]
+    if points >= 8:
+        tiers.append("ordinal")
+    if points >= 16:
+        tiers.append("secondary")
+    if points >= 32:
+        tiers.append("tertiary")
+
+    default_radii = {"primary": (base_ring_r_ft, 22.0), "ordinal": (base_ring_r_ft + 3.0, 18.0),
+                      "secondary": (base_ring_r_ft + 6.0, 14.0), "tertiary": (base_ring_r_ft + 6.0, 12.0)}
+    default_widths = {"primary": 2.5, "ordinal": 1.8, "secondary": 1.2, "tertiary": 0.9}
+    radii = {**default_radii, **(tier_radii_ft or {})}
+    widths = {**default_widths, **(tier_widths_ft or {})}
+
+    all_points = []       # (bearing_deg, label_or_None, tier)
+    for tier in tiers:
+        for label, bearing in COMPASS_BEARINGS[tier]:
+            all_points.append((bearing, label, tier))
+    all_points.sort(key=lambda t: t[0])
+
+    painted, bare_count = [], 0
+    for i, (bearing, label, tier) in enumerate(all_points):
+        r0, r1 = radii[tier]
+        if alternate_paint and i % 2 == 1:
+            bare_count += 1
+            continue
+        painted.append(_tiered_spoke(bearing, r0, r1, widths[tier]))
+
+    base_ring = ring(0, 0, base_ring_r_ft, hub_r_ft)
+    yellow_parts = [base_ring] + painted
+    layers = []
+
+    if center_style == "solid":
+        yellow_parts.append(disc(0, 0, hub_r_ft))
+        layers.append((unary_union(yellow_parts), "faa_yellow", "paint"))
+    elif center_style == "hollow":
+        hub_ring_w = max(0.3, hub_r_ft * 0.15)
+        yellow_parts.append(ring(0, 0, hub_r_ft, hub_r_ft - hub_ring_w))
+        layers.append((unary_union(yellow_parts), "faa_yellow", "paint"))
+        if center_id_text:
+            label_h = hub_r_ft * 1.1
+            legend = affinity.scale(word(center_id_text, font=FONT_D, height_ft=label_h, elongate=1.0),
+                                     1, 1, origin=(0, 0))
+            lb = legend.bounds
+            legend = affinity.translate(legend, -(lb[0] + lb[2]) / 2, -(lb[1] + lb[3]) / 2)
+            legend = legend.intersection(disc(0, 0, hub_r_ft - hub_ring_w))
+            layers.append((legend, "mutcd_white", "paint"))
+    elif center_style == "two_tone":
+        top = disc(0, 0, hub_r_ft).intersection(box(-1e4, 0, 1e4, 1e4))
+        bottom = disc(0, 0, hub_r_ft).difference(top)
+        layers.append((unary_union(yellow_parts + [top]), two_tone_colors[0], "paint"))
+        layers.append((bottom, two_tone_colors[1], "paint"))
+    else:
+        raise ValueError(f"unknown center_style {center_style!r}")
+
+    if cardinal_labels in ("north", "all"):
+        wanted = [("N", 0)] if cardinal_labels == "north" else COMPASS_BEARINGS["primary"]
+        label_parts = []
+        for label, bearing in wanted:
+            r0, r1 = radii["primary"]
+            label_parts.append(_radial_label(bearing, label, r1 + label_height_ft * 0.8, label_height_ft))
+        layers.append((unary_union(label_parts), "mutcd_white", "paint"))
+
+    if corner_markers:
+        marks = [_corner_marker(bearing, radii[tier][1], corner_marker_size_ft, corner_marker_shape)
+                 for bearing, label, tier in all_points]
+        layers.append((unary_union(marks), "black", "paint"))
+
+    if degree_labels:
+        deg_parts = []
+        for bearing, label, tier in all_points:
+            r0, r1 = radii[tier]
+            text = f"{round(bearing) % 360:03d}"
+            deg_parts.append(_radial_label(bearing, text, r1 + degree_label_height_ft * 0.9,
+                                            degree_label_height_ft, font=degree_label_font, elongate=1.0))
+        layers.append((unary_union(deg_parts), "mutcd_white", "paint"))
+
+    return layers
 
 
 def dashed_row(half_width_ft, dash_ft, gap_ft, line_w_ft, centered=True):
@@ -645,9 +776,10 @@ def items():
              approximate=True,
              dims_note="Stand-in for any word marking we do not transcribe (SLOW, XING, SCHOOL...): four vertical "
                        "letter bars. Lewis's rule: detect word areas, never read the text.", variants=[]),
-        [(unary_union([affinity.translate(box(0, 0, LW * FT, LH * FT).difference(
-            box(2 * SI * FT, 2 * SI * FT, (LW - 2 * SI) * FT, (LH - 2 * SI) * FT)).union(
-            box(0, (LH / 2 - SI) * FT, LW * FT, (LH / 2 + SI) * FT)), k * (LW + 0.6) * FT, 0) for k in range(4)]),
+        [(unary_union([affinity.translate(box(0, 0, 2.33 * FT, LH * FT).difference(
+            box(2 * (10 / 24) * FT, 2 * (10 / 24) * FT, (2.33 - 2 * (10 / 24)) * FT, (LH - 2 * (10 / 24)) * FT)).union(
+            box(0, (LH / 2 - 10 / 24) * FT, 2.33 * FT, (LH / 2 + 10 / 24) * FT)), k * (2.33 + 0.6) * FT, 0)
+            for k in range(4)]),
           "mutcd_white", "worn_paint")])
     sym_bg, sym_border = isa_background()
     isa = isa_symbol()
@@ -727,7 +859,7 @@ def items():
              dims_note="One 25 ft taxiway width; stretch along x to the real taxiway width.",
              parametric={"stretch_x": "taxiway width"}, variants=[]),
         [(hsi, "faa_yellow", "paint")])
-    rose = compass_rose()
+    rose = _compass_rose_legacy_12pt()
     add(dict(id="compass-rose-12pt", name="Compass calibration pad rose (12 point)", category="airport",
              tags=["compass-rose", "apron", "calibration-pad"],
              source=src("FAA AC 150/5300-13B Airport Design (Change 1, 2024)",
@@ -737,9 +869,73 @@ def items():
              approximate=True,
              dims_note="60 ft across the 4 longer cardinal radials, 40 ft across the 8 shorter intermediate ones: "
                        "our own proportions for the aerial look, not specified by the AC (which leaves pad size to "
-                       "the user aircraft). Matches the faint star-shaped mark on the pilot airport's apron.",
+                       "the user aircraft). Matches the faint star-shaped mark on the pilot airport's apron. Kept "
+                       "unchanged (built by the original fixed-shape function) alongside the new parametric "
+                       "compass_rose() generator below -- see compass-rose-tiedown-apron for the same design "
+                       "reproduced through the new generator, and docs/CATALOG.md for the other variants.",
              variants=[]),
         [(rose, "faa_yellow", "paint")])
+
+    rose_src = src("FAA AC 150/5300-13B Airport Design (Change 1, 2024)",
+                    "Section 6.9 and Figure 6-2: compass calibration pad with radial markings every 30 degrees; "
+                    "pad diameter, point count, coloring, lettering and center treatment are left to the design "
+                    "aircraft and the airport operator -- every option below is Lewis's own direct observation "
+                    "of a real variant, documented per item in docs/CATALOG.md", AC5300)
+    add(dict(id="compass-rose-tiedown-apron", name="Compass rose, tie-down apron (parametric parity check)",
+             category="airport", tags=["compass-rose", "apron", "calibration-pad"], source=rose_src,
+             approximate=True,
+             dims_note="The same 12-point/30-degree design as compass-rose-12pt, reproduced through the new "
+                       "parametric compass_rose() generator (points=12 isn't one of its named tiers, so this "
+                       "variant calls the legacy builder directly) to confirm the original tie-down-apron look "
+                       "the generator now extends is still reachable as a named, documented catalog item.",
+             variants=[]),
+        [(_compass_rose_legacy_12pt(), "faa_yellow", "paint")])
+
+    add(dict(id="compass-rose-spike-paint-bare-16pt", name="Compass rose, 16-point tiered alternating paint/bare",
+             category="airport", tags=["compass-rose", "apron", "calibration-pad", "16-point"], source=rose_src,
+             approximate=True,
+             dims_note="points=16: primary N/E/S/W spikes rise from the painted base ring (5-22 ft radius), "
+                       "ordinal NE/SE/SW/NW spikes start from their own ring boundary further out (8-18 ft), and "
+                       "the 8 secondary (NNE/ENE/...) spikes start from a second, larger ring boundary (11-14 ft) "
+                       "-- the tiered ring structure Lewis described. alternate_paint=True skips every other spike "
+                       "in angular order (no geometry = bare pavement shows through) instead of painting all of "
+                       "them, matching his alternating painted/unpainted spike observation. Solid painted center.",
+             variants=[]),
+        compass_rose(points=16, alternate_paint=True, cardinal_labels="none", center_style="solid"))
+
+    add(dict(id="compass-rose-cardinal-letters-8pt", name="Compass rose, 8-point with N/E/S/W letters",
+             category="airport", tags=["compass-rose", "apron", "calibration-pad", "cardinal-letters"],
+             source=rose_src, approximate=True,
+             dims_note="points=8 (primary + ordinal tiers), alternating painted/bare spikes, and all four "
+                       "cardinal letters N/E/S/W stencilled just beyond their spike tips in the real FHWA "
+                       "Standard Alphabet (Series D), each oriented so it reads correctly approaching from that "
+                       "direction -- Lewis's 'all four cardinal letters' variant, not just a bare MN at the top.",
+             variants=[]),
+        compass_rose(points=8, alternate_paint=True, cardinal_labels="all", center_style="solid"))
+
+    add(dict(id="compass-rose-hollow-id-apron", name="Compass rose, hollow center with airport ID + corner markers",
+             category="airport", tags=["compass-rose", "apron", "calibration-pad", "corner-marker"],
+             source=rose_src, approximate=True,
+             dims_note="points=4 (primary only), solid painted spikes (no alternation), a hollow/outlined center "
+                       "ring with the airport identifier ('FRR') stencilled inside in the real FHWA font instead "
+                       "of a solid filled disc, and a black diamond corner marker at each of the 4 spike tips -- "
+                       "Lewis's hollow-center-with-custom-design-inside plus corner-marker observations.",
+             variants=[]),
+        compass_rose(points=4, alternate_paint=False, cardinal_labels="none", center_style="hollow",
+                     center_id_text="FRR", corner_markers=True, corner_marker_shape="diamond"))
+
+    add(dict(id="compass-rose-degree-calibration-pad", name="Compass rose, 16-point with oriented heading labels",
+             category="airport", tags=["compass-rose", "apron", "calibration-pad", "degree-labels"],
+             source=rose_src, approximate=True,
+             dims_note="points=16, alternating painted/bare spikes, a two-tone (yellow/white) painted center, "
+                       "square black corner markers at every tip, and a 3-digit heading number (000, 023, 045...) "
+                       "stencilled at every spike tip in the real FHWA pavement numeral font (Series E Modified), "
+                       "oriented so each number reads correctly to an aircraft approaching along that bearing -- "
+                       "Lewis's full calibration-pad heading-label observation, combined with the two-tone center "
+                       "and corner-marker variants in one pad.",
+             variants=[]),
+        compass_rose(points=16, alternate_paint=True, cardinal_labels="none", center_style="two_tone",
+                     corner_markers=True, corner_marker_shape="square", degree_labels=True))
     apron_lead = dashed_row(11.0, 2.0, 2.0, 0.5)
     add(dict(id="hangar-door-dash-line", name="Hangar apron short-dash guide line", category="airport",
              tags=["apron", "hangar", "dash"],

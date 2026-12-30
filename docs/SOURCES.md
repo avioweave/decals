@@ -1,8 +1,9 @@
 # Sources
 
 Every shape in `catalog/catalog.json` is drawn in code (`tools/build_catalog.py`) from published dimensions. Nothing
-is traced from a drawing, a photo or another project's artwork, and no font is used (word markings are our own
-simplified block letters). The per-item `source` field names the exact section; this page groups them.
+is traced from a drawing or a photo; word/numeral markings use real glyph outlines extracted from the vendored,
+public-domain FHWA Standard Alphabets font files (`assets/fonts/`, see "Pavement word-lettering font" below), not
+another project's artwork. The per-item `source` field names the exact section; this page groups them.
 
 ## Shape specifications
 
@@ -25,6 +26,7 @@ simplified block letters). The per-item `source` field names the exact section; 
 | [FHWA Standard Highway Signs Publication, 2024 Edition Release 5, Guide Signs sheet](https://mutcd.fhwa.dot.gov/kno-shs_2024-release-status/pdf/2024_SHS_Release_5-Guide_Signs.pdf) plus its [Appendix B4 dimension-description key](https://mutcd.fhwa.dot.gov/kno-shs_2024-release-status/pdf/2024_SHS_Release_5-Appendix_B4-Guide_Signs_Dimension_Descriptions.pdf), sign designation **M1-1 "Interstate Route"** | FHWA | US government work, public domain | `route-shield-495` and `route-shield-66`'s upper-red/lower-blue band-height ratio, white border/dividing-line width, and the LEGEND/BORDER=white, UPPER SECTION=red, LOWER SECTION=blue color callout | PDF dimension table read directly (2026-12-30): for the 1-2 digit, square M1-1 (A = 24/36/48 in) the dividing line sits C = 6.5/9.75/13 in from the top -- a constant C/A = 13/48 (~27.1%) -- and the border/divider stroke B = 0.5/0.75/1 in, a constant B/A = 1/48 (~2.1%); both ratios are reused in `route_shield()` (`tools/build_catalog.py`), replacing an earlier freehand guess of an even one-third red band with no border/dividing-line stroke at all. The exact cut-corner keystone spline (FHWA's own "point of curvature"/corner-radius construction, e.g. G = 15 in of A = 24 in) is still **not** reproduced -- the outline remains our own simplified pointed-base pentagon, not traced from the sign artwork; flagged in the item's `dims_note`. |
 | [Florida DOT Traffic Engineering Manual, Chapter 4 Markings](https://fdotwww.blob.core.windows.net/sitefinity/docs/default-source/traffic/trafficservices/studies/tem/tem-2023/chapter-4-markings.pdf) + Texas TMUTCD Section 3B.22 | State DOTs, implementing the MUTCD 3B.22 option | state-agency published guidance, not a federal public-domain text in its own right | route-shield pavement marking length (15-20 ft), lane-center alignment, and the shield/direction/ONLY sequencing and spacing (`word-north`, `word-south`, `word-west`) that MUTCD itself leaves to engineering judgment | PDF text read directly (2026-12-30) |
 | [FAA AC 150/5340-1M Change 1 PDF, Standards for Airport Markings (2020)](https://www.faa.gov/documentLibrary/media/Advisory_Circular/150-5340-1M-Chg-1-Airport-Markings.pdf) | FAA | US government work, public domain | runway designation numerals/letters (paragraph 2.3, Figure A-6), threshold stripe count/spacing (paragraph 2.5, Table 2-2), touchdown zone marking bar dimensions and grouping layout (paragraph 2.7, Table 2-3/2-4), displaced-threshold/blast-pad chevrons | PDF text read directly (2026-12-30); used for `runway-designator-num-*`/`runway-designator-letter-*`, `runway-threshold-stripe`, `runway-tdzm-bar`, `displaced-threshold-chevron-row` |
+| [FHWA "Standard Alphabets for Highway Signs and Pavement Markings" (1966 ed.), ROSAP record dot/75143](https://rosap.ntl.bts.gov/view/dot/75143) + ["Highway Gothic Family FHWA" font, Barry Stock, FontSpace](https://www.fontspace.com/highway-gothic-family-font-f151742) | FHWA (document); Barry Stock, built from FHWA's own DXF vector data (font) | US government work, public domain (document, 17 U.S.C. 105, confirmed "Right Statement: Public Domain" on the ROSAP record); Public Domain (font, per the download's `info.txt`) | the real letterform/numeral outlines for every pavement word/symbol marking (`word()`/`word_lines()` in `tools/build_catalog.py`, via `tools/fhwa_font.py`) | ROSAP rights statement read directly (2026-12-30); font license file read directly; full chain of custody, vendored weights and SHA-256 checksums in "Pavement word-lettering font" below |
 
 ## Runway and touchdown zone markings (0.3.0 scope decision)
 
@@ -70,29 +72,56 @@ width/tooth count, and the runway-designator/threshold-stripe/tdzm-bar items' re
 width, colors), but leaves the rest of the composition to our own choice where the standard (or, for the Nutley
 St items, the absence of any standard) does not fix it.
 
-## Pavement word-lettering font: a known simplification, not FHWA Series D/E
+## Pavement word-lettering font: the real public-domain FHWA Standard Alphabets
 
-`word()`/`word_lines()` in `tools/build_catalog.py` draw every pavement word marking (`word-stop`, `word-only`,
-`word-express-lanes`, the route-shield numerals, etc.) with our own hand-built block letters: straight strokes
-and simple curves sized to the cited letter height (8 ft for most words, scaled down inside `route_shield()`),
-never traced from, or built against the control points of, any real typeface. The actual governing standard for
-pavement word and symbol markings is **MUTCD Section 3B.11 ("Word and Symbol Markings") / 3B.20**, which calls
-for letters and numerals conforming to the FHWA **"Standard Alphabets for Highway Signs and Pavement Markings"**
--- in practice **Series D or Series E (Modified)** sized and elongated per the SHS pavement-marking pages (the
-same `docs/SOURCES.md` SHS pavement-markings citation above gives the elongated-alphabet proportions we *did*
-use for letter height/stroke width, but not the actual Series D/E letterform shapes).
+`word()`/`word_lines()` in `tools/build_catalog.py` draw every pavement word marking (`word-stop`,
+`word-only`, `word-express-lanes`, route-shield numerals, runway designators, etc.) by extracting the
+real glyph outlines from a vendored font file (`tools/fhwa_font.py`, using `fontTools` to read the
+font's CFF cubic-Bezier contours and build shapely polygons, with a nonzero-winding nesting test for
+holes) -- not hand-built strokes, and not a schematic 7-segment digit treatment.
 
-Our glyphs (`letter()`/`digit()` in `tools/build_catalog.py`) are a deliberately schematic look-alike, not a
-reproduction of those FHWA letterforms -- the digits in particular are drawn as a 7-segment display, a shape
-FHWA's Standard Alphabets do not use at all. Every word-marking item's `dims_note`/`source.where` cites the real
-height/stroke-width figures faithfully, but none of them should be read as claiming MUTCD-exact letterform
-geometry; this paragraph is that disclosure.
+**The font.** MUTCD Section 3B.11 ("Word and Symbol Markings") / 3B.20 calls for letters and numerals
+conforming to the FHWA **"Standard Alphabets for Highway Signs and Pavement Markings"**. That FHWA
+publication is itself a US federal government work and public domain under 17 U.S.C. 105: the National
+Transportation Library's repository entry lists "Right Statement: Public Domain" for it
+([rosap.ntl.bts.gov/view/dot/75143](https://rosap.ntl.bts.gov/view/dot/75143), Federal Highway
+Administration collection; confirmed by us, 2026-12-30). Wikimedia Commons separately hosts sample FHWA
+Series D/E-Modified glyph files tagged public domain, sourced from "Vector Data, Federal Highway
+Administration, Standard Highway Signs" -- the same chain of custody.
 
-What exact compliance would take: FHWA publishes the Standard Alphabets as a free, public-domain vector font
-(outline drawings for Series B through Series F, available from FHWA's own site and mirrored by several state
-DOTs), so the honest fix is to source that published outline data and either vectorize the real glyph paths into
-`tools/build_catalog.py` or render the letters via an actual Series D/E font file at build time, rather than
-reusing this project's own freehand strokes.
+We vendor a ready-made font family built directly from that FHWA vector data rather than re-digitizing
+it ourselves: **"Highway Gothic Family FHWA"** by Barry Stock (a subcontractor who builds FHWA's own
+MUTCD/Standard Highway Signs artwork), distributed on FontSpace
+([fontspace.com/highway-gothic-family-font-f151742](https://www.fontspace.com/highway-gothic-family-font-f151742))
+under an explicit **Public Domain** license (`info.txt` inside the downloaded family zip: `license:
+Public Domain`). Per the designer's own notes (and Luc Devroye's type-design reference page), the fonts
+are "taken directly from DXF files provided by FHWA" and built on a 5,000 em square to preserve FHWA's
+1/1000 in sign-dimension precision -- a faithful digitization, not a look-alike.
+
+**Which weights, and where they live.** Two of the family's six weights are vendored in
+`assets/fonts/`, matching what MUTCD 3B.11/3B.20 actually specifies for pavement lettering:
+
+| File | Weight | Used for | SHA-256 |
+|---|---|---|---|
+| `assets/fonts/HighwayGothicFamilyD.otf` | Series D | Word markings (`word()`/`word_lines()` default): STOP, ONLY, EXPRESS LANES, NORTH/SOUTH/WEST, PED XING, runway letters L/C/R, cardinal/airport-ID letters on the compass rose | `862a728819fbdbc3ae7df01e040469c07fd32fa2e37bee2f46dbef2e5da341bb` |
+| `assets/fonts/HighwayGothicFamilyEMod.otf` | Series E (Modified) | Route-shield numerals (`route_shield()`) and compass-rose degree-heading labels -- Series E Mod is the numeral style used on the FHWA M1-1 Interstate route shield sign itself, so the pavement reproduction of that shield reuses the same numeral style | `39ed1e41ed3fe8bb8e57c3c93d000def752e266117397a383e4bda49ba58537d` |
+
+Only Series D and E Mod are vendored (not B/C/E/F) to keep the repo small; the full six-weight family is
+free to re-download from the same FontSpace page if a different weight is ever needed.
+
+**Elongation.** The vendored font digitizes FHWA's *normal* sign-alphabet proportions. Pavement word
+markings use a specially "elongated" version of the same alphabet (SHS pavement chapter pages
+10-1..10-7) -- stretched tall and narrow to counter a driver's oblique viewing angle. `word()` applies a
+horizontal compression (`WORD_ELONGATION_X` in `tools/build_catalog.py`) derived from that same SHS
+elongation ratio (our previous schematic alphabet's cited 2.33 ft wide / 8 ft tall letter, width:height =
+0.29) divided by the real font's natural width:height, so the real glyph outlines get squeezed to the
+correct *cited* pavement proportion rather than drawn at the font's normal sign-letter width. Cardinal
+and degree-heading labels on the compass rose keep the font's un-squeezed proportions, matching Lewis's
+photographed compass pads (normally-proportioned digits, not elongated ones).
+
+**What this replaces.** The 0.3.0 batch disclosed a "known simplification": our own hand-built block
+letters and a schematic 7-segment digit treatment, explicitly not FHWA Series D/E. That gap is now
+closed -- every catalog item using pavement lettering renders from the real FHWA outlines above.
 
 The compass calibration pad rose, the helipad markings' overall pad size, the apron/hangar dash-line run lengths,
 and the road chevron/hatch/no-parking item sizes are all flagged `approximate: true` for the same reason: each
@@ -100,6 +129,39 @@ cited standard fixes stroke widths and dash patterns but leaves the overall size
 to engineering judgment. The Festival of Leaves oak leaf marker (`oak-leaf-marker-local`) is different in kind: it
 is not based on any FAA or MUTCD document at all, only a verbal description of a Front Royal, VA municipal
 wayfinding decal Lewis photographed; treat it as a placeholder to be redrawn once the real photo is available.
+
+## Compass rose: a parametric generator (0.4.0), not one fixed design
+
+Through 0.3.0, `compass-rose-12pt` was the only compass-calibration-pad shape: a fixed 12-radial design
+hardcoded in `compass_rose()`. AC 150/5300-13B Section 6.9 fixes only the 30-degree radial spacing
+convention -- it leaves point count, pad diameter, radial coloring, lettering and center treatment to the
+airport operator, and Lewis has personally observed several real variants at different airports that the
+old fixed shape could not represent. `tools/build_catalog.py` now has a separate, general
+`compass_rose(**options)` generator (the original fixed-shape code is kept, unchanged, as
+`_compass_rose_legacy_12pt()`, so `compass-rose-12pt` itself never changed) with this options schema:
+
+| option | values | real-world feature |
+|---|---|---|
+| `points` | 4, 8, 16 (32 falls back to 16 + 16 unlabeled fill-in spikes) | how many named compass-point tiers are drawn: primary N/E/S/W, + ordinal NE/SE/SW/NW, + secondary NNE/ENE/... |
+| `hub_r_ft`, `base_ring_r_ft` | radii (ft) | solid center hub circle, and the solid painted ring the spikes rise from |
+| `tier_radii_ft` | `{tier: (start_r, tip_r)}` | per-tier start/tip radius -- the tiered ring structure: ordinal spikes can start from their own ring boundary further out than the primary spikes, and secondary (16-point) spikes from a second, still larger ring boundary |
+| `tier_widths_ft` | `{tier: width}` | per-tier spike base width |
+| `alternate_paint` | bool | alternates painted (faa_yellow) vs. unpainted spikes by angular order; unpainted spikes are simply omitted geometry, so the asphalt/bare-pavement texture shows through |
+| `cardinal_labels` | `"none"`, `"north"`, `"all"` | no letters, a single N at the north point, or all four N/E/S/W letters, in the real FHWA font (Series D), each oriented to read correctly approaching from that direction |
+| `center_style` | `"solid"`, `"hollow"`, `"two_tone"` | a solid filled hub, a hollow/outlined ring (optionally with `center_id_text` -- e.g. the airport identifier -- stencilled inside), or a two-color painted hub |
+| `corner_markers`, `corner_marker_shape`, `corner_marker_size_ft` | bool, `"square"`/`"diamond"`, ft | a black marker at every drawn spike's outer tip |
+| `degree_labels`, `degree_label_height_ft`, `degree_label_font` | bool, ft, font | a 3-digit heading number at every tip, in the real FHWA pavement numeral font (Series E Modified, see above), oriented so it reads correctly to an aircraft approaching along that bearing |
+
+Five catalog items exercise real combinations of these options (`docs/CATALOG.md` documents each one's
+specific feature combination): `compass-rose-tiedown-apron` (Lewis's original apron observation,
+reproduced through the new generator for parity with the unchanged `compass-rose-12pt`),
+`compass-rose-spike-paint-bare-16pt` (tiered rings + alternating paint/bare spikes),
+`compass-rose-cardinal-letters-8pt` (all four cardinal letters), `compass-rose-hollow-id-apron` (hollow
+center with an airport ID + diamond corner markers), and `compass-rose-degree-calibration-pad`
+(two-tone center + square corner markers + oriented heading labels at every tip). All five, like
+`compass-rose-12pt`, remain `approximate: true`: AC 150/5300-13B still does not fix pad size, point
+count or coloring -- the generator's options make those real observed choices explicit and reproducible
+instead of hardcoded.
 
 ## Textures and code
 
