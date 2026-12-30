@@ -1,7 +1,7 @@
 {
   "name": "@avioweave/decals",
-  "version": "0.2.0",
-  "description": "AvioWeave Decals: a catalog of reusable ground details (painted road and parking markings, airport tiedowns, hold lines, helipad and compass rose markings, apron/hangar lines, and utility covers) as small vector shapes in meters with cited dimensions, PBR material presets and a three.js instancing runtime. Part of the AvioWeave family.",
+  "version": "0.3.0",
+  "description": "AvioWeave Decals: a catalog of reusable ground details (painted road and parking markings, HOV diamonds, route-shield guide sequences, airport tiedowns, hold lines, helipad and compass rose markings, apron/hangar lines, runway designator/threshold/touchdown-zone markings, and utility covers) as small vector shapes in meters with cited dimensions, PBR material presets and a three.js instancing runtime. Part of the AvioWeave family.",
   "type": "module",
   "main": "src/index.js",
   "exports": {

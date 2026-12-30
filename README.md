@@ -6,7 +6,7 @@ real-world dimensions, a default color and a PBR material preset. A three.js run
 one draw call per material, and a Python matcher lets a detector (AvioWeave Terrain) reuse an existing shape instead
 of inventing a new one. Part of the AvioWeave family.
 
-Status: v0.2.0, public on GitHub at `avioweave/decals`; not yet published to npm as `@avioweave/decals`.
+Status: v0.3.0, public on GitHub at `avioweave/decals`; not yet published to npm as `@avioweave/decals`.
 
 ![Every catalog item](docs/catalog.svg)
 
@@ -17,25 +17,29 @@ the same everywhere, so it is stored once here and placed by reference `{catalog
 color}`. Long lines along roads are not shapes at all: they are **line styles** (width, color, dash pattern, single or
 double) drawn along a road outline.
 
-## What is in it (35 items, 17 line styles)
+## What is in it (58 items, 18 line styles)
 
 | Category | Items |
 |---|---|
-| marking | lane-use arrows (through, left, right, through-left, through-right, U-turn), stop line, yield triangle, crosswalks (two-line, continental), STOP, ONLY, generic word block, bicycle symbol, channelizing chevron, median/island nose hatch, two-way left-turn lane opening hatch, Festival of Leaves oak leaf marker (local, non-standard) |
+| marking | lane-use arrows (through, left, right, through-left, through-right, U-turn, plus bowed-stalk local variants), stop line, yield triangle and 4-tooth yield line row, crosswalks (two-line, continental), STOP, ONLY, EXPRESS/LANES, NORTH/SOUTH/WEST, PED/XING, generic word block, bicycle symbol, channelizing chevron, median/island nose hatch, two-way left-turn lane opening hatch, HOV diamond, route shields (495, 66), Festival of Leaves oak leaf marker (local, non-standard) |
 | parking | ISA symbol, ISA on blue square, parking stall line, no parking / no stopping cross-hatch zone |
-| airport | tiedown tee, tiedown anchor with painted ring, runway holding position (Pattern A, 12 in and 6 in), taxiway/taxiway intersection holding position, compass calibration pad rose (12 point), hangar apron short-dash guide line, helipad marking (FAA standard and simplified civilian) |
+| airport | tiedown tee, tiedown anchor with painted ring, runway holding position (Pattern A, 12 in and 6 in), taxiway/taxiway intersection holding position, compass calibration pad rose (12 point), hangar apron short-dash guide line, helipad marking (FAA standard and simplified civilian), runway designator numbers/letters, runway threshold stripe, touchdown zone marking bar, displaced-threshold chevron row |
 | utility | 24 in manhole, water meter box, valve box, storm grate, blue hydrant marker |
-| line styles | lane solid / dashed (10 ft on, 30 ft off) / dotted, edge white and yellow, center dashed / solid / double yellow, solid-dashed, wide white, taxiway centerline, taxiway edge, runway edge white, apron edge dashed yellow, apron boundary short dash, two-way left-turn lane yellow |
+| line styles | lane solid / dashed (10 ft on, 30 ft off) / dotted, edge white and yellow, center dashed / solid / double yellow, solid-dashed, wide white, taxiway centerline, taxiway edge, runway edge white, apron edge dashed yellow, apron boundary short dash, two-way left-turn lane yellow, intersection lane-shift guide (dotted) |
 
 Full table with sizes and the exact section each one comes from: [docs/CATALOG.md](docs/CATALOG.md). Sources and
 licenses: [docs/SOURCES.md](docs/SOURCES.md). In short: US MUTCD 2009/2023 (and 11th Edition Part 3 for the newer
-road markings) and FHWA's Standard Highway Signs book for road markings, FAA AC 150/5340-1M, AC 150/5300-13B,
-AC 20-35C and AC 150/5390-2D (+ EB 105A) for airport and helipad markings (all US government works, public domain).
-Utility covers have no national standard: their sizes are typical values, flagged `approximate`. Runway designation
-numbers and runway markings (centerline, threshold, aiming point stripes) are still not here: AvioWeave Sim already
-draws them. This catalog does add the runway *edge* line style (a plain continuous stripe, distinct from those
-designation markings) plus taxiway guidance lines, apron/hangar markings, a compass rose, helipad markings and
-several MUTCD road items -- see the "Airport and road markings, 0.2.0" section below.
+road markings) and FHWA's Standard Highway Signs book for road markings, state DOT engineering manuals (Florida
+TEM, Texas TMUTCD) for route-shield sizing MUTCD leaves open, and FAA AC 150/5340-1M, AC 150/5300-13B, AC 20-35C
+and AC 150/5390-2D (+ EB 105A) for airport and helipad markings (all US government works, public domain, or
+state-agency published guidance). Utility covers have no national standard: their sizes are typical values,
+flagged `approximate`. The bowed-stalk arrow variants and the arrow+ONLY/shield-sequence documentation entries are
+flagged `non-standard`/`documentation` -- real observed layouts, not MUTCD shapes in their own right. Runway
+designation numbers, threshold stripes and touchdown zone marking bars (`runway-designator-*`,
+`runway-threshold-stripe`, `runway-tdzm-bar`) are now in this catalog, tagged `experimental` -- see "Runway and
+touchdown zone markings" below for why. This catalog does add the runway *edge* line style (a plain continuous
+stripe, distinct from those designation markings) plus taxiway guidance lines, apron/hangar markings, a compass
+rose, helipad markings and several MUTCD road items -- see the "Airport and road markings, 0.2.0" section below.
 
 Taxi *guidance* lines (single curve, 2/3/4 parallel curves, X/+ crossings, a curve bending into a straight run) are
 drawn, not stored as fixed shapes: reuse the existing `taxiway-centerline` line style by passing it whatever curved
@@ -61,6 +65,41 @@ line-style runs drawn non-parallel, not a new shape -- only the chevrons/hatchin
 - `oak-leaf-marker-local`: a best-effort, explicitly non-standard stylized oak leaf for Front Royal's Festival of
   Leaves wayfinding decal -- not FAA or MUTCD, flagged for replacement once a real reference photo is available.
 - `runway-edge-white` line style: the plain continuous runway edge stripe (36 in on runways >=100 ft wide).
+
+### Road and airport markings, 0.3.0
+
+- `word-express-lanes` (two-line EXPRESS/LANES), `hov-diamond` (MUTCD 3D.01 preferential-lane HOV diamond),
+  `route-shield-495`/`route-shield-66` (pavement Interstate-style route shields, parametric by route number in
+  code), `word-north`/`word-south`/`word-west` (cardinal-direction words for the shield+direction+ONLY guide
+  sequence, e.g. "TO 495 NORTH ONLY" and "66 WEST ONLY"), `word-ped-xing` (two-line XING/PED crossing text in
+  the real painted reading order), and `yield-line-row-4` (a 4-tooth shark's-teeth yield line row).
+- `arrow-through-bowed-local`/`arrow-through-left-bowed-local`: the Nutley St 'peanut' roundabout's non-standard
+  bowed-stalk arrow variants, flagged local/non-standard like the 0.2.0 oak leaf marker.
+- `lane-restriction-arrow-only-combo`/`word-66-west-only-shield`: documentation-only placeholder entries that
+  record the arrow+ONLY and shield+direction+ONLY sequencing conventions, so a detector/placer does not invent a
+  fused shape that does not exist in the real paint.
+- `intersection-lane-guide-dotted-white` line style: MUTCD 3B.08 dotted line extension for curved lane-shift
+  guide boxes through an intersection -- reuses the existing fitted-outline mechanism, no new curve geometry.
+- `runway-designator-num-*`/`runway-designator-letter-*`, `runway-threshold-stripe` and `runway-tdzm-bar`
+  (judgment call, see "Runway and touchdown zone markings" below), plus `displaced-threshold-chevron-row`
+  (blast-pad chevrons preceding a displaced threshold).
+
+### Runway and touchdown zone markings (0.3.0 judgment call)
+
+The 0.2.0 batch's note above said runway designation numbers and runway markings "are still not here: AvioWeave
+Sim already draws them." That is only true for Sim's current simple case: it draws a plain designator
+number/letter and threshold stripes for a visual/non-precision runway, but it does **not** draw aiming points,
+touchdown zone marking, full 150 ft-width stripe counts, or displaced-threshold chevrons -- the marking set a
+Dulles-scale precision runway actually needs (confirmed by reading `avioweave-sim/docs/AIRPORT.md`, which lists
+those as "not drawn"). Rather than leave that gap unaddressed or duplicate the geometry as one-off Sim code,
+this batch adds it to decals as `runway-designator-num-*`/`runway-designator-letter-*`, `runway-threshold-stripe`
+and `runway-tdzm-bar`, all tagged `experimental`: these are real, FAA-cited ground markings, decals already has
+the reuse-first catalog machinery for exactly this kind of repeated painted shape, and nothing here changes what
+Sim draws today -- it is additive, and Sim's own renderer can call into it later instead of re-deriving the
+geometry. The full set (threshold stripe, bar) is modeled as a single catalog item with a `stretch_y` parametric
+rather than the whole repeated pattern, because the real full-width composition (up to 150 ft long, or spanning
+116+ ft across both sides of the runway for a touchdown zone grouping) exceeds decals' 20 m per-item size cap --
+same convention `parking-stall-line` already uses for a long marking modeled smaller and stretched.
 
 ## Catalog format (`catalog/catalog.json`)
 
