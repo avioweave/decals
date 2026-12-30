@@ -6,7 +6,7 @@ real-world dimensions, a default color and a PBR material preset. A three.js run
 one draw call per material, and a Python matcher lets a detector (AvioWeave Terrain) reuse an existing shape instead
 of inventing a new one. Part of the AvioWeave family.
 
-Status: v0.1.0, private (Forgejo only). The name is a working title; Lewis may rename it. If it is ever published it
+Status: v0.1.0, private (Forgejo only). If it is ever published it
 would live at `avioweave/decals` on GitHub and `@avioweave/decals` on npm.
 
 ![Every catalog item](docs/catalog.svg)
