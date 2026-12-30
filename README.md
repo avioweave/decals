@@ -1,5 +1,8 @@
 # AvioWeave Decals
 
+<img src="icon.svg" width="72" height="72" alt="icon" align="right">
+
+
 A small, shared catalog of **reusable ground details** for browser flight and driving sims: painted road and parking
 markings, airport tiedowns and hold lines, and utility covers. Each detail is a vector shape in meters with cited
 real-world dimensions, a default color and a PBR material preset. A three.js runtime draws thousands of them with
