@@ -1,11 +1,33 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
-- Expanded road, parking and airfield catalog with standalone SVGs and custom design tools.
-- Added raised paint, wheel-path erosion, spotlight retroreflection and seeded rubber deposition.
-- Added Paint Studio and offline export. Civil helipads use a white H. Hospital pads use a red H on a white cross.
+Paint & Rubber Studio, standalone SVG library, seeded tire rubber, and an AvioWeave icon set:
 
+- **Paint & Rubber Studio** (`docs/studio.html`, `docs/STUDIO.md`): a dedicated marking editor separate from the
+  catalog-overview demo. Paint tab: pick any catalog marking (or a live-parametric Compass/Helipad/Shield), set
+  bearing and scale, toggle/recolor layers, choose lighting and viewpoint (plan view, low sun, driver at night),
+  dial in paint age (new/light/medium/heavy preset or a free slider) with an option to accelerate wear in the two
+  tire paths, toggle reflective beads and wet pavement, and re-seed the deterministic wear pattern. Rubber tab:
+  seeded tire-scuff deposition by trace type (touchdown, taxi-turn, braking) and airport traffic tier, with runway
+  length and opposite-threshold controls. Both tabs export a clean SVG (paths only, no lighting/damage baked in)
+  or a rendered preview PNG.
+- **Standalone SVG library** (`svg/`, 137 files across `airport/`, `marking/`, `parking/`, `utility/`): every
+  catalog item as a flat, re-importable SVG outline (`tools/export-svg.mjs`), for use outside the three.js runtime
+  (print references, other engines, quick visual review without a scene).
+- **Seeded tire rubber deposition** (`src/rubber.js`, `tools/export-rubber.mjs`): paired-tire touchdown scuffs with
+  early-arrival spread and fading runout, braking/taxi-turn traces, keyed off runway length and traffic tier so the
+  same seed always reproduces the same wear pattern.
+- **Raised paint, wheel-path erosion, spotlight retroreflection** (`src/paint.js`, `src/materials.js`): thermoplastic
+  markings now read as raised above the asphalt, paint wears faster in the two wheel paths than elsewhere, and
+  retroreflective beads catch a driver's-eye spotlight at night.
+- **AvioWeave icon set** (`icon.svg`, README header, demo favicons): a shared icon dropped into the README and
+  both demo pages' `<link rel="icon">`.
+- Helipad markings split into **civil** (plain white H) and **hospital** (red H on a white cross) variants, matching
+  the FAA AC 150/5390-2D + EB 105A citations already in `docs/SOURCES.md`.
+- Catalog, runtime `VERSION` export and Python package all bumped to 0.5.0; `tools/build_catalog.py` regenerated
+  `catalog/catalog.json`, `docs/catalog/catalog.json`, `docs/CATALOG.md`, `docs/catalog.svg` and the `docs/src/`
+  mirror from source — no catalog items changed shape, only the version stamp.
 
 ## 0.4.0
 

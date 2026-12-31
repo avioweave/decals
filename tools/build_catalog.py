@@ -26,7 +26,7 @@ from fhwa_font import FhwaFont  # noqa: E402
 FT = 0.3048
 IN = 0.0254
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CATALOG_VERSION = "0.4.0"
+CATALOG_VERSION = "0.5.0"
 
 # Real public-domain FHWA Standard Alphabets outlines (Barry Stock's "Highway Gothic Family FHWA"
 # fonts, built from FHWA's own DXF vector data; Public Domain -- see docs/SOURCES.md). Series D is

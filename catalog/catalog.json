@@ -1,6 +1,6 @@
 {
  "catalog": "avioweave-decals",
- "version": "0.4.0",
+ "version": "0.5.0",
  "units": "meters",
  "axes": "x right, y forward (reading/travel direction), origin at the bounding-box center; paths are SVG M/L/Z with even-odd fill, y up",
  "colors": {

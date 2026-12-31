@@ -1,6 +1,6 @@
 # AvioWeave Decals
 
-[Paint Studio guide](docs/STUDIO.md) · [SVG library](svg/) · [Open studio on GitHub Pages after deployment](https://avioweave.github.io/decals/studio.html)
+[Paint Studio guide](docs/STUDIO.md) · [SVG library](svg/) · [Open the Paint &amp; Rubber Studio ↗](https://avioweave.github.io/decals/studio.html)
 
 
 <img src="icon.svg" width="72" height="72" alt="icon" align="right">
@@ -12,7 +12,7 @@ real-world dimensions, a default color and a PBR material preset. A three.js run
 one draw call per material, and a Python matcher lets a detector (AvioWeave Terrain) reuse an existing shape instead
 of inventing a new one. Part of the AvioWeave family.
 
-Status: v0.4.0, public on GitHub at `avioweave/decals`; not yet published to npm as `@avioweave/decals`.
+Status: v0.5.0, public on GitHub at `avioweave/decals`; not yet published to npm as `@avioweave/decals`.
 
 ![Every catalog item](docs/catalog.svg)
 
@@ -118,6 +118,24 @@ geometry. The full set (threshold stripe, bar) is modeled as a single catalog it
 rather than the whole repeated pattern, because the real full-width composition (up to 150 ft long, or spanning
 116+ ft across both sides of the runway for a touchdown zone grouping) exceeds decals' 20 m per-item size cap --
 same convention `parking-stall-line` already uses for a long marking modeled smaller and stretched.
+
+### Paint & Rubber Studio, standalone SVGs, seeded rubber, 0.5.0
+
+- [`docs/studio.html`](https://avioweave.github.io/decals/studio.html) ([guide](docs/STUDIO.md)): a dedicated
+  marking editor next to the catalog-overview demo. **Paint tab** -- pick any catalog marking (or a
+  live-parametric Compass/Helipad/Shield), set bearing/scale, toggle and recolor layers, choose lighting and
+  viewpoint (plan view, low sun, driver at night), dial in paint age (new/light/medium/heavy or a free slider,
+  with faster wear in the two tire paths), toggle reflective beads and wet pavement, and re-seed the deterministic
+  wear pattern. **Rubber tab** -- seeded tire-scuff deposition by trace type (touchdown, taxi-turn, braking) and
+  airport traffic tier. Both tabs export a clean SVG (paths only) or a rendered preview PNG.
+- `svg/` (137 files under `airport/`, `marking/`, `parking/`, `utility/`): every catalog item as a flat,
+  re-importable SVG outline (`tools/export-svg.mjs`/`npm run export:svg`), for reuse outside the three.js runtime.
+- `src/rubber.js` (`tools/export-rubber.mjs`): paired-tire touchdown scuffs with early-arrival spread and fading
+  runout, plus braking/taxi-turn traces, keyed off runway length and traffic tier so a given seed always
+  reproduces the same wear pattern.
+- `src/paint.js`/`src/materials.js`: thermoplastic markings read as raised above the asphalt, paint wears faster
+  in the two wheel paths than elsewhere, and retroreflective beads catch a driver's-eye spotlight at night.
+- Helipad markings split into **civil** (plain white H) and **hospital** (red H on a white cross) variants.
 
 ## Catalog format (`catalog/catalog.json`)
 
